@@ -200,6 +200,7 @@ const SITE: Record<string, (page: Page, theme: Theme) => Promise<void>> = {
   "unavailable permalink": async (page, theme) => {
     await visit(page, `${UNCONFIGURED}/acme/shop/${"d".repeat(40)}`, theme);
     await expect(page.getByText(/temporarily unavailable/)).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Report this/ })).toBeVisible();
   },
 };
 
@@ -272,6 +273,16 @@ const REPO: Record<string, (page: Page, theme: Theme) => Promise<void>> = {
     await openRepo(page, theme);
     await page.getByRole("button", { name: "Add to README" }).click();
     await expect(page.getByRole("region", { name: "Add to README" })).toBeVisible();
+  },
+  "diagram that didn't load": async (page, theme) => {
+    // The error card, with Try again and "Report this" (M16.2).
+    await page.route(`**/api/graph/fixtures/shop-demo/${E2E_SHA}*`, (route) =>
+      route.fulfill({ status: 502, body: "<html>" }),
+    );
+    await visit(page, PERMALINK, theme);
+    const card = page.getByRole("main").getByRole("alert");
+    await expect(card.getByRole("button", { name: "Try again" })).toBeVisible();
+    await expect(card.getByRole("link", { name: /^Report this/ })).toBeVisible();
   },
   "compared with a commit": async (page, theme) => {
     await openRepo(page, theme, `${PERMALINK}?base=${E2E_SHA}`);

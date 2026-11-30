@@ -1,0 +1,32 @@
+name: Feedback
+description: Something on GitInside that's wrong, confusing, or missing.
+title: "Feedback: "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. This issue is public, so please don't paste tokens, cookies, or a private repo's name or code.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page or repo URL
+      description: The GitInside page or GitHub repo it was about. For a private repo, write "a private repo" instead of its name.
+      placeholder: https://github.com/owner/repo
+  - type: input
+    id: version
+    attributes:
+      label: GitInside version
+      description: Filled in by a "Report this" link. Leave it empty otherwise.
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Optional. Drag an image here; check it shows nothing private first.

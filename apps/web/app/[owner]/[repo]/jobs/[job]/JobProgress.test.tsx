@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { TAKING_LONGER } from "@gitinside/worker/progress";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { feedbackHref } from "../../../../../lib/feedback";
 import { failureView, type JobView } from "../../../../../lib/jobs";
 import type { TurnstileOptions } from "../../../../../lib/turnstile";
 import { CHECK_TIMED_OUT_MESSAGE } from "../../../../BotCheck";
@@ -432,6 +433,28 @@ describe("JobProgress", () => {
     show();
     latest().send(failureView("LIMIT_FILES"));
     expect(screen.queryByRole("link", { name: "Open the diagram" })).toBeNull();
+  });
+
+  it("offers Report this on a failed analysis, with its code and version but not the repo (M16.2)", () => {
+    render(<JobProgress owner="acme" repo="shop" jobId={JOB} analyzerVersion="0.3.26" />);
+    latest().send(failureView("LIMIT_FILES"));
+    const link = screen.getByRole("link", { name: "Report this (opens in a new tab)" });
+    expect(link.getAttribute("href")).toBe(
+      feedbackHref({
+        analyzerVersion: "0.3.26",
+        state: { kind: "job-failed", errorCode: "LIMIT_FILES" },
+      }),
+    );
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(link.getAttribute("href")).not.toMatch(/acme|shop/);
+  });
+
+  it("offers no Report this while running, or for a job that's gone", () => {
+    show();
+    expect(screen.queryByRole("link", { name: /Report this/ })).toBeNull();
+    latest().send({ state: "missing", message: "We couldn't find this analysis." });
+    expect(screen.queryByRole("link", { name: /Report this/ })).toBeNull();
   });
 
   it("closes the stream when the page goes away", () => {

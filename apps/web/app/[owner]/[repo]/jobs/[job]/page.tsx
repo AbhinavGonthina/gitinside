@@ -1,3 +1,4 @@
+import { ANALYZER_VERSION } from "@gitinside/analyzer/version";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { COMMIT_SHA, type SearchParams } from "../../../../../lib/compare";
@@ -50,6 +51,7 @@ export default async function ProgressPage({
       jobId={job}
       commit={pinned ? commit : undefined}
       deepLink={pinned ? deepLinkQuery(query) : undefined}
+      analyzerVersion={ANALYZER_VERSION}
     />
   );
 }

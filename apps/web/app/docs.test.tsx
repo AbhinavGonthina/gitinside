@@ -63,6 +63,10 @@ const FOOTER = [
   ["Privacy", "/privacy"],
   ["Self-hosting", "/self-hosting"],
   ["Source on GitHub", "https://github.com/AbhinavGonthina/gitinside"],
+  [
+    "Feedback (opens in a new tab)",
+    "https://github.com/AbhinavGonthina/gitinside/issues/new?template=feedback.yml",
+  ],
 ];
 
 describe("docs pages (M9.4a)", () => {
@@ -105,6 +109,18 @@ describe("docs pages (M9.4a)", () => {
   it("links from the landing page's footer", () => {
     render(<Landing signIn={{ available: false }} />);
     expect(footerLinks()).toEqual(FOOTER);
+  });
+
+  it("opens Feedback in a new tab, sending no referrer (M16.2)", () => {
+    render(<Limits />);
+    const nav = screen.getByRole("navigation", { name: "About GitInside" });
+    const link = within(nav).getByRole("link", { name: "Feedback (opens in a new tab)" });
+    expect([link.getAttribute("target"), link.getAttribute("rel")]).toEqual([
+      "_blank",
+      "noopener noreferrer",
+    ]);
+    // The docs' own links stay in this tab.
+    expect(within(nav).getByRole("link", { name: "Limits" }).getAttribute("target")).toBeNull();
   });
 });
 

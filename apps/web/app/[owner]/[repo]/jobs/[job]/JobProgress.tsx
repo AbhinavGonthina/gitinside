@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import type { FoundLine } from "@gitinside/worker/progress";
+import { feedbackHref } from "../../../../../lib/feedback";
 import { PROGRESS_STEPS, UNAVAILABLE_VIEW, type JobView } from "../../../../../lib/jobs";
 import { permalinkHref, repoHref } from "../../../../../lib/startAnalysis";
+import { NewTabLink } from "../../../../NewTabLink";
 import { useStartAnalysis } from "../../../../useStartAnalysis";
 import { COPIED_MS } from "../../AddToReadme";
 
@@ -24,6 +26,8 @@ export interface JobProgressProps {
   commit?: string | undefined;
   /** With `commit`: the link's deep-link query (`deepLinkQuery`, F3), kept on the permalink. */
   deepLink?: string | undefined;
+  /** The site's analyzer version, for a failed job's "Report this" (M16.2). */
+  analyzerVersion?: string | undefined;
 }
 
 /** A view still moving: the steps list is drawn for it. */
@@ -159,9 +163,17 @@ const CHECK = (
  * on screen with UX.md's notice while the browser keeps reconnecting. While it runs, the
  * worker's estimate of the time left shows under the bar once it has one, what the analyzer
  * has found shows under the stages ({@link FoundSoFar}), and the job link can be copied to
- * come back to ({@link JobLink}).
+ * come back to ({@link JobLink}). A failed job offers "Report this" (M16.2) with its error code;
+ * the page doesn't look the repo up, so it can't tell a private one and the report doesn't name it.
  */
-export function JobProgress({ owner, repo, jobId, commit, deepLink }: JobProgressProps) {
+export function JobProgress({
+  owner,
+  repo,
+  jobId,
+  commit,
+  deepLink,
+  analyzerVersion,
+}: JobProgressProps) {
   const router = useRouter();
   const [live, setLive] = useState<LiveView | undefined>(undefined);
   const [ended, setEnded] = useState<Extract<JobView, { state: "failed" | "missing" }>>();
@@ -268,6 +280,17 @@ export function JobProgress({ owner, repo, jobId, commit, deepLink }: JobProgres
             <a href={github} rel="noopener noreferrer">
               Open on GitHub
             </a>
+            {ended.state === "failed" && (
+              <NewTabLink
+                href={feedbackHref({
+                  repo: { owner, repo, visibility: "unknown" },
+                  ...(analyzerVersion !== undefined && { analyzerVersion }),
+                  state: { kind: "job-failed", errorCode: ended.errorCode },
+                })}
+              >
+                Report this
+              </NewTabLink>
+            )}
           </p>
         </div>
         {retry.check}
