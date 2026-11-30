@@ -783,7 +783,7 @@
     },
     {
       "batch": 7,
-      "seen": null
+      "seen": "Its blind result was 99.5% precision and 73.3% recall (8 of 16 mapped completely). Its misses were diagnosed in eval/results/2026-11-batch7-diagnosis.md, and M12.3's fixes were chosen from them, each written from a library's or the language's contract with its own fixture: a wrapper's method destructured from its options (M12.3a, ADR-0324), a module let read through a guarded getter (M12.3b, ADR-0325), and a relative request inside Playwright's page.evaluate left unresolved (M12.3c, ADR-0326)."
     }
   ]
 }
