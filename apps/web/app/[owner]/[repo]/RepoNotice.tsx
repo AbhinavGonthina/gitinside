@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { feedbackHref } from "../../../lib/feedback";
 import { UNAVAILABLE_MESSAGE } from "../../../lib/messages";
+import { NewTabLink } from "../../NewTabLink";
 
 /** The repo on GitHub, or one of its commits. */
 export function githubHref(owner: string, repo: string, sha?: string): string {
@@ -9,9 +11,25 @@ export function githubHref(owner: string, repo: string, sha?: string): string {
 
 /**
  * The repo page when it can't look anything up (no database configured, or it failed):
- * UX.md's words for the worker being down, with the way back and the repo on GitHub.
+ * UX.md's words for the worker being down, with the way back, the repo on GitHub, and "Report
+ * this" (M16.2). The lookup didn't say whether the repo is public, so the report doesn't name it.
+ * `analyzerVersion` is the site's (`ANALYZER_VERSION`), passed in so client pages importing
+ * {@link githubHref} from here don't bundle the analyzer's version module.
  */
-export function RepoUnavailable({ owner, repo }: { owner: string; repo: string }) {
+export function RepoUnavailable({
+  owner,
+  repo,
+  analyzerVersion,
+}: {
+  owner: string;
+  repo: string;
+  analyzerVersion: string;
+}) {
+  const report = feedbackHref({
+    repo: { owner, repo, visibility: "unknown" },
+    analyzerVersion,
+    state: { kind: "unavailable" },
+  });
   return (
     <main className="notice">
       <h1 className="notice__title">
@@ -23,6 +41,7 @@ export function RepoUnavailable({ owner, repo }: { owner: string; repo: string }
         <a href={githubHref(owner, repo)} rel="noopener noreferrer">
           Open on GitHub
         </a>
+        <NewTabLink href={report}>Report this</NewTabLink>
       </p>
     </main>
   );

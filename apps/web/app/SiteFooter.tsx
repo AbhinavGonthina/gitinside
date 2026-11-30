@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { DOCS_PAGES, REPO_HREF } from "../lib/docs";
+import { feedbackHref } from "../lib/feedback";
+import { NewTabLink } from "./NewTabLink";
 
 /**
- * The quiet bottom row of the landing and docs pages (M9.4a): the docs, then the code on
- * GitHub. Never on a repo's diagram page, where the canvas fills the window.
+ * The quiet bottom row of the landing and docs pages (M9.4a): the docs, the code on GitHub,
+ * then Feedback (M16.2), the blank feedback form in a new tab. Never on a repo's diagram page,
+ * where the canvas fills the window.
  */
 export function SiteFooter() {
   return (
@@ -17,6 +20,9 @@ export function SiteFooter() {
           ))}
           <li>
             <a href={REPO_HREF}>Source on GitHub</a>
+          </li>
+          <li>
+            <NewTabLink href={feedbackHref()}>Feedback</NewTabLink>
           </li>
         </ul>
       </nav>

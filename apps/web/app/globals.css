@@ -35,7 +35,8 @@ body {
 .notice a,
 .docs__article a,
 .dashboard__retry,
-.installation__more a {
+.installation__more a,
+.diagram-page__state .gi-empty__actions a {
   color: var(--text);
   text-decoration: underline;
   text-decoration-color: var(--accent);
@@ -48,7 +49,8 @@ body {
 .notice a:hover,
 .docs__article a:hover,
 .dashboard__retry:hover,
-.installation__more a:hover {
+.installation__more a:hover,
+.diagram-page__state .gi-empty__actions a:hover {
   text-decoration-thickness: 2px;
 }
 
@@ -1661,4 +1663,10 @@ body:has(> [data-own-header]) > .site-header {
   padding: var(--space-24);
   color: var(--text-muted);
   font-size: var(--font-size-14);
+}
+
+/* "Report this" (M16.2) beside the failed diagram's Try again, on the button's center line. */
+.diagram-page__state .gi-empty__actions {
+  align-items: center;
+  gap: var(--space-24);
 }

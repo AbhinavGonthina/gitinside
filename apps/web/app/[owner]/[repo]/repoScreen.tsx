@@ -1,3 +1,4 @@
+import { ANALYZER_VERSION } from "@gitinside/analyzer/version";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -79,7 +80,10 @@ export function repoMetadata(ref: RepoRef, sha?: string): Metadata {
 export async function repoScreen(ref: RepoRef, sha?: string, query: SearchParams = {}) {
   const base = baseParam(query[BASE_PARAM]);
   const loaded = await loadView(ref.owner, ref.repo, sha);
-  if ("unavailable" in loaded) return <RepoUnavailable owner={ref.owner} repo={ref.repo} />;
+  const unavailable = (
+    <RepoUnavailable owner={ref.owner} repo={ref.repo} analyzerVersion={ANALYZER_VERSION} />
+  );
+  if ("unavailable" in loaded) return unavailable;
   const { view } = loaded;
   // Diff mode (M6.9e2): the commit the link compares with, once the shown one is known.
   let compared: BaseView | undefined;
@@ -88,7 +92,7 @@ export async function repoScreen(ref: RepoRef, sha?: string, query: SearchParams
       compared = await viewBase(view, base, loaded.db, loaded.analyzerVersion);
     } catch (error) {
       logFailure(error);
-      return <RepoUnavailable owner={ref.owner} repo={ref.repo} />;
+      return unavailable;
     }
   }
   if (view.status === "missing") notFound();
@@ -98,9 +102,7 @@ export async function repoScreen(ref: RepoRef, sha?: string, query: SearchParams
   if (view.status === "queued") {
     redirect(progressHref(view.owner, view.repo, view.jobId, view.sha, deepLinkQuery(query)));
   }
-  if (view.status === "unavailable") {
-    return <RepoUnavailable owner={ref.owner} repo={ref.repo} />;
-  }
+  if (view.status === "unavailable") return unavailable;
   if (view.status === "not-analyzed") return <NotAnalyzed owner={view.owner} repo={view.repo} />;
   return (
     <>
@@ -115,6 +117,7 @@ export async function repoScreen(ref: RepoRef, sha?: string, query: SearchParams
         head={view.head}
         base={compared}
         isPrivate={view.private !== undefined}
+        analyzerVersion={loaded.analyzerVersion}
       />
     </>
   );

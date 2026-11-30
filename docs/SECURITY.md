@@ -120,4 +120,6 @@ Vercel's other meters (ISR, Blob, Edge, Image Optimization, Cron, Web Analytics)
 
 ## 5. Reporting
 
+Feedback links (M16.2, ADR-0328) open a public GitHub issue form, prefilled with at most a public repo's GitHub URL ("a private repo" for a private one, nothing when the page can't tell), the analyzer version, and a fixed line naming the failure and its error code; never a token, cookie, failure message, or private repo name, and sent with `noreferrer`. Vulnerabilities never go there.
+
 The root [SECURITY.md](../SECURITY.md) (M9.4b) is the reporting policy: what's in and out of scope, reports through GitHub's private vulnerability reporting (never a public issue), and what happens after one. The website's Privacy page links it. `apps/web/lib/securityPolicy.test.ts` checks that it sends reports to the private form, names no email address, and is linked from here.

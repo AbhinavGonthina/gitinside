@@ -1,10 +1,12 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { ANALYZER_VERSION } from "@gitinside/analyzer/version";
 import { diffGraphs } from "@gitinside/diff";
 import { parseGraph } from "@gitinside/schema";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import brokenBase from "../../../../../fixtures/diff-broken-base/expected.json";
 import brokenHead from "../../../../../fixtures/diff-broken-head/expected.json";
 import shopDemo from "../../../../../fixtures/shop-demo/expected.json";
+import { FEEDBACK_FIELDS, feedbackHref, PRIVATE_REPO } from "../../../lib/feedback";
 import { UNAVAILABLE_MESSAGE } from "../../../lib/messages";
 import { readmeMarkdown } from "../../../lib/readme";
 import {
@@ -152,6 +154,21 @@ describe("repo page", () => {
     render(await RepoPage({ params: params("acme", "shop") }));
     expect(screen.getByText(UNAVAILABLE_MESSAGE)).toBeTruthy();
     expect(viewRepo).not.toHaveBeenCalled();
+  });
+
+  it("offers Report this when unavailable, naming the version but not the repo (M16.2)", async () => {
+    vi.mocked(repoViewDepsFromEnv).mockReturnValue(undefined);
+    render(await RepoPage({ params: params("acme", "shop") }));
+    const link = screen.getByRole("link", { name: "Report this (opens in a new tab)" });
+    expect(link.getAttribute("href")).toBe(
+      feedbackHref({ analyzerVersion: ANALYZER_VERSION, state: { kind: "unavailable" } }),
+    );
+    expect(link.getAttribute("href")).toContain(encodeURIComponent(ANALYZER_VERSION));
+    expect(link.getAttribute("href")).not.toMatch(/acme|shop/);
+    expect([link.getAttribute("target"), link.getAttribute("rel")]).toEqual([
+      "_blank",
+      "noopener noreferrer",
+    ]);
   });
 
   it("says the same when the lookup fails, logging the error's name only", async () => {
@@ -598,6 +615,34 @@ describe("RepoDiagram", () => {
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Diagram" })).toBeNull();
   });
+
+  it.each([
+    [false, "https://github.com/acme/shop"],
+    [true, PRIVATE_REPO],
+  ])(
+    "offers Report this on the card (private: %s), naming only a public repo (M16.2)",
+    async (isPrivate, page) => {
+      fetchMock.mockResolvedValue(new Response("<html>", { status: 502 }));
+      render(
+        <RepoDiagram
+          owner="acme"
+          repo="shop"
+          sha={SHA}
+          graphUrl={GRAPH_URL}
+          head={{ state: "current" }}
+          isPrivate={isPrivate}
+          analyzerVersion="0.3.26"
+        />,
+      );
+      const card = await screen.findByRole("alert");
+      const link = within(card).getByRole("link", { name: "Report this (opens in a new tab)" });
+      const href = new URL(link.getAttribute("href") ?? "");
+      expect(href.searchParams.get(FEEDBACK_FIELDS.page)).toBe(page);
+      expect(href.searchParams.get(FEEDBACK_FIELDS.version)).toBe("0.3.26");
+      expect(href.searchParams.get(FEEDBACK_FIELDS.what)).toBe("The diagram didn't load.\n\n");
+      if (isPrivate) expect(href.href).not.toMatch(/acme|shop/);
+    },
+  );
 
   it("opens from the page's link and keeps the link in step, without new history entries", async () => {
     fetchMock.mockImplementation(graphResponse);

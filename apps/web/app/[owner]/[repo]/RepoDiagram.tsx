@@ -33,8 +33,10 @@ import {
   type BaseView,
 } from "../../../lib/compare";
 import { ignoredNote, shareUrl } from "../../../lib/deepLink";
+import { feedbackHref } from "../../../lib/feedback";
 import { headStatus, loadGraph, short, type GraphLoad } from "../../../lib/repoStatus";
 import type { HeadState } from "../../../lib/repoView";
+import { NewTabLink } from "../../NewTabLink";
 import { AddToReadme } from "./AddToReadme";
 import { githubHref } from "./RepoNotice";
 import { useAnalyze } from "./useAnalyze";
@@ -52,6 +54,8 @@ export interface RepoDiagramProps {
   base?: BaseView | undefined;
   /** A private repo shown to its viewer (M8.4c3): code through our route, a link-only badge. */
   isPrivate?: boolean | undefined;
+  /** The site's analyzer version, for "Report this" on a diagram that didn't load (M16.2). */
+  analyzerVersion?: string | undefined;
 }
 
 /** Where a private repo's code previews are read (`app/api/source`, ADR-0237). */
@@ -133,7 +137,8 @@ function nodeName(node: GraphNode): string {
  *
  * A graph of this commit that fails to load or parse (M4b.12b2) gets the explorer's empty-state
  * card in the error tone where the diagram goes: what happened, why or what to do, and Try
- * again only when another attempt could help. Focus moves to the card, so a keyboard or
+ * again only when another attempt could help, and "Report this" (M16.2: the feedback form,
+ * naming the repo only if it's public). Focus moves to the card, so a keyboard or
  * screen-reader user lands on it. A base that fails leaves this commit's diagram on screen,
  * alone, with the reason in the note and, when it could help, a Try again for the base alone
  * (M6.11h). A Try again that loads it hands focus to the diagram, as Stop comparing does; one
@@ -147,6 +152,7 @@ export function RepoDiagram({
   head,
   base,
   isPrivate = false,
+  analyzerVersion,
 }: RepoDiagramProps) {
   const [loads, setLoads] = useState<
     | {
@@ -539,11 +545,22 @@ export function RepoDiagram({
               role="alert"
               tabIndex={-1}
               actions={
-                load.retry ? (
-                  <Button variant="primary" onClick={() => setAttempt((n) => n + 1)}>
-                    Try again
-                  </Button>
-                ) : undefined
+                <>
+                  {load.retry && (
+                    <Button variant="primary" onClick={() => setAttempt((n) => n + 1)}>
+                      Try again
+                    </Button>
+                  )}
+                  <NewTabLink
+                    href={feedbackHref({
+                      repo: { owner, repo, visibility: isPrivate ? "private" : "public" },
+                      ...(analyzerVersion !== undefined && { analyzerVersion }),
+                      state: { kind: "graph-failed" },
+                    })}
+                  >
+                    Report this
+                  </NewTabLink>
+                </>
               }
             >
               <p>{load.message}</p>
