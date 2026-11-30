@@ -21,6 +21,14 @@
  *   inside a nested function (M12.1b, ADR-0304: a test's `let baseUrl;` set in a `before` hook's
  *   `listen(0, () => { baseUrl = … })`): a read in another function holds that value, since
  *   before the write runs it holds only `undefined`, which adds nothing, as above.
+ * - A module-level `let` read as a guarded getter's `return` (M12.3b, ADR-0325: a test's
+ *   `getBaseUrl() { if (!baseUrl) throw …; return baseUrl; }`), when its initializer (if any)
+ *   and every write but one are falsy literals (`""`, `null`, `undefined`, `false`, `0`, an
+ *   empty template, `void …`), each write a plain `x = value;` inside a nested function: the
+ *   one other write's value. The `throw` rules out every falsy value, the initial one and each
+ *   reset (`stopApi()`'s `baseUrl = ""`), and nothing runs between the test and the `return`.
+ *   The guard must be the statement right before `return x;`, test `!x` itself, and only
+ *   `throw` (a `throw`, or a block of one).
  *
  * Not handled (unknown, so the URL gets a hole):
  * - `var`, exported `let`s, and `let`s in a `for` head.
@@ -28,8 +36,12 @@
  *   value (`fetch(url += "?x")`), destructuring (`[url] = …`, `({ url } = …)`), `for (url of …)`,
  *   an assignment used as a value (`x && (url = B)`), a write through parentheses, `as`, `!`,
  *   `<T>`, or `satisfies` (`(url as string) = B`), or a write inside a nested function other
- *   than the one above: a second write anywhere, a `+=`, an initializer, a `let` inside a
- *   function, or a value that reads the `let` itself.
+ *   than the ones above: a second write anywhere, a `+=`, an initializer, a `let` inside a
+ *   function, or a value that reads the `let` itself. Past a guard, a second value that isn't
+ *   a falsy literal (`x = DEFAULT`), a write at the top level, or a non-literal initializer.
+ * - Any other guard: one that only tests part of the falsy values (`x === undefined` lets `""`
+ *   through), tests another variable, doesn't throw (`return ""`, a log), or has statements
+ *   (a call that might reset the `let`) between it and the read.
  * - A read in a nested function (a callback may run after any write) other than the one above,
  *   a read at the top level or inside the writing function when the write is nested, a read in
  *   the same declaration list, or in a statement that also writes it inside a loop, `switch`,
@@ -109,7 +121,17 @@ function isWritten(id: ts.Identifier): boolean {
 /** A definition: the declaration's initializer, a plain write's right side, or a `+=` itself. */
 type Definition = ts.Expression;
 
-/** A `let` whose writes are all plain statements in its own function. */
+/** A plain `x = value;` inside a function nested in a module-level `let`'s file. */
+interface NestedWrite {
+  /** The function holding the write. */
+  scope: ts.Node;
+  /** The value written. */
+  value: Definition;
+  /** The value reads the `let` itself. */
+  self: boolean;
+}
+
+/** A `let` whose writes are all plain statements in its own function, or nested ones. */
 interface Writes {
   /** The function (or file) declaring it. */
   scope: ts.Node;
@@ -119,8 +141,82 @@ interface Writes {
   statements: readonly ts.Statement[];
   /** Each `x = value;` or `x += value;` statement and its definition. */
   writes: Map<ts.Statement, Definition>;
-  /** The one write inside a nested function (M12.1b): that function and the value written. */
-  nested?: { scope: ts.Node; value: Definition };
+  /**
+   * The writes inside nested functions of a module-level `let` with no other write (M12.1b,
+   * M12.3b); empty for any other `let`.
+   */
+  nested: NestedWrite[];
+}
+
+/** `e` without the parentheses around it. */
+function unparen(e: ts.Expression): ts.Expression {
+  return ts.isParenthesizedExpression(e) ? unparen(e.expression) : e;
+}
+
+/**
+ * A literal JavaScript reads as false (M12.3b): `""`, an empty template, `null`, `undefined`,
+ * `false`, `0`, or `void …`.
+ */
+function isFalsyLiteral(expression: ts.Expression): boolean {
+  const e = unparen(expression);
+  return (
+    ((ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) && e.text === "") ||
+    e.kind === ts.SyntaxKind.NullKeyword ||
+    e.kind === ts.SyntaxKind.FalseKeyword ||
+    (ts.isNumericLiteral(e) && Number(e.text) === 0) ||
+    (ts.isIdentifier(e) && e.text === "undefined") ||
+    ts.isVoidExpression(e)
+  );
+}
+
+/**
+ * `if (!x) throw …;` with no `else`, its branch a `throw` or a block of only one (M12.3b): the
+ * identifier `x` it tests, else `undefined`. Past it, `x` holds no falsy value.
+ */
+function throwGuard(statement: ts.Statement | undefined): ts.Identifier | undefined {
+  if (!statement || !ts.isIfStatement(statement) || statement.elseStatement) return undefined;
+  const test = unparen(statement.expression);
+  if (!ts.isPrefixUnaryExpression(test) || test.operator !== ts.SyntaxKind.ExclamationToken) {
+    return undefined;
+  }
+  const tested = unparen(test.operand);
+  const then = statement.thenStatement;
+  const [only] = ts.isBlock(then) ? then.statements : [then];
+  const throws = only !== undefined && ts.isThrowStatement(only);
+  return ts.isIdentifier(tested) && throws && (!ts.isBlock(then) || then.statements.length === 1)
+    ? tested
+    : undefined;
+}
+
+/**
+ * The identifier a guarded getter returns (M12.3b, ADR-0325): a function whose body is exactly
+ * `if (!x) throw …; return x;`, the guard as {@link throwGuard} reads it. `undefined` for any
+ * other body. Whether `x` is one variable is the caller's to check ({@link letValues} does).
+ */
+export function guardedGetterReturn(fn: ts.FunctionLikeDeclaration): ts.Identifier | undefined {
+  const body = fn.body;
+  if (!body || !ts.isBlock(body) || body.statements.length !== 2) return undefined;
+  const [guard, last] = body.statements;
+  const tested = throwGuard(guard);
+  if (!tested || !last || !ts.isReturnStatement(last) || !last.expression) return undefined;
+  const returned = unparen(last.expression);
+  return ts.isIdentifier(returned) && returned.text === tested.text ? returned : undefined;
+}
+
+/**
+ * True when `read` is a whole `return` statement's value right after a {@link throwGuard} on
+ * the same variable (M12.3b): nothing runs between the test and the read.
+ */
+function isGuardedReturn(read: ts.Identifier, refersTo: (id: ts.Identifier) => boolean): boolean {
+  let node: ts.Node = read;
+  while (ts.isParenthesizedExpression(node.parent)) node = node.parent;
+  const ret = node.parent;
+  if (!ts.isReturnStatement(ret) || ret.expression !== node || !ts.isBlock(ret.parent)) {
+    return false;
+  }
+  const statements = ret.parent.statements;
+  const tested = throwGuard(statements[statements.indexOf(ret) - 1]);
+  return tested !== undefined && tested.text === read.text && refersTo(tested);
 }
 
 /** Each declaration's writes, found once however many reads ask (`null`: can't be told). */
@@ -145,7 +241,7 @@ function writesOf(
   // Every write must be a plain `x = value;` statement in the declaring function, or the one
   // nested write below.
   const writes = new Map<ts.Statement, Definition>();
-  const nested: { scope: ts.Node; value: Definition }[] = [];
+  const nested: NestedWrite[] = [];
   let unknown = false;
   const name = declaration.name.text;
   const mentions = (node: ts.Node): boolean =>
@@ -172,7 +268,7 @@ function writesOf(
             unknown = true;
             return;
           }
-          nested.push({ scope: at, value: assignment.right });
+          nested.push({ scope: at, value: assignment.right, self: mentions(assignment.right) });
         } else {
           // `url += v` is `url = url + v`: the statement itself, whose left reads the values before.
           writes.set(
@@ -186,20 +282,32 @@ function writesOf(
   };
   visit(scope);
   if (unknown) return null;
-  if (nested.length === 0) return { scope, statement, statements, writes };
-  // A nested write counts only as the module-level `let`'s one and only value (M12.1b).
+  // Nested writes count only for a module-level `let` written nowhere else (M12.1b, M12.3b).
+  if (nested.length > 0 && (writes.size > 0 || !ts.isSourceFile(scope))) return null;
+  return { scope, statement, statements, writes, nested };
+}
+
+/**
+ * What a read of a module-level `let` written in nested functions holds (see the file
+ * comment), or `undefined` when that can't be told.
+ */
+function nestedValues(
+  declaration: ts.VariableDeclaration,
+  { scope, nested }: Writes,
+  read: ts.Identifier,
+  refersTo: (id: ts.Identifier) => boolean,
+): ts.Expression[] | undefined {
+  // Read in a writing function, or at the top level: the order isn't told.
+  if (scopeOf(read) === scope || nested.some((w) => within(read, w.scope))) return undefined;
+  // The one write, or `undefined` (nothing) before it ran (M12.1b).
   const [only] = nested;
-  if (
-    !only ||
-    nested.length > 1 ||
-    writes.size > 0 ||
-    declaration.initializer ||
-    !ts.isSourceFile(scope) ||
-    mentions(only.value)
-  ) {
-    return null;
-  }
-  return { scope, statement, statements, writes, nested: only };
+  if (only && nested.length === 1 && !declaration.initializer && !only.self) return [only.value];
+  // Past a throwing `!x` guard, no falsy initializer or reset can be read (M12.3b).
+  const initial = declaration.initializer;
+  if ((initial && !isFalsyLiteral(initial)) || !isGuardedReturn(read, refersTo)) return undefined;
+  const set = nested.filter((w) => !isFalsyLiteral(w.value));
+  const [value] = set;
+  return value && set.length === 1 && !value.self ? [value.value] : undefined;
 }
 
 /**
@@ -220,11 +328,7 @@ export function letValues(
   }
   if (!found) return undefined;
   const { scope, statement, statements, writes, nested } = found;
-  if (nested) {
-    // Read in another function: the one write, or `undefined` (nothing) before it ran.
-    if (scopeOf(read) === scope || within(read, nested.scope)) return undefined;
-    return [nested.value];
-  }
+  if (nested.length > 0) return nestedValues(declaration, found, read, refersTo);
   if (scopeOf(read) !== scope || within(read, statement)) return undefined;
 
   const hasWrite = (node: ts.Node): boolean => {

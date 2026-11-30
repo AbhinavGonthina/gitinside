@@ -10,7 +10,7 @@
  * it whenever the output changes, or production keeps serving the old code's graphs as current
  * (M9.1b2a, ADR-0256). `version.test.ts` enforces it for the fixtures ({@link OUTPUT_DIGESTS}).
  */
-export const ANALYZER_VERSION = "0.3.24";
+export const ANALYZER_VERSION = "0.3.25";
 
 /**
  * The SHA-256 of every fixture's golden graph (`fixtures/<name>/expected.json`, each without
@@ -48,4 +48,5 @@ export const OUTPUT_DIGESTS: Readonly<Record<string, string>> = {
   "0.3.22": "be8b9a912812ba728ccde70066a11253451128a4c91e56c6328f2e12243a9ca2",
   "0.3.23": "6a6b92a707d01e1dfd99328b76b80d951de11ab81ea131f4441c475e617a85af",
   "0.3.24": "4a00f96344be0a04b5795af2f690349ecbd6597550c389e08e3cfd1af04ca0bc",
+  "0.3.25": "aad615c210cd758eac06a8a80d1102578c619fa7578e65158a115c07888ae73c",
 };

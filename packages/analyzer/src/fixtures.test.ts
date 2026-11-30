@@ -961,6 +961,26 @@ describe("M2 pattern fixtures produce the expected edge and confidence", () => {
     ]);
   });
 
+  it("guarded-getter-base: a let read through a getter that throws when it's empty (M12.3b)", async () => {
+    const g = await run("guarded-getter-base");
+    const p = "guarded-getter-base";
+    const controls = `unresolved:${p}/test/controls.test.ts`;
+    expect(links(g, "http")).toEqual([
+      `file:${p}/test/contacts.test.ts -> route:${p}/GET /api/contacts heuristic`,
+      `file:${p}/test/contacts.test.ts -> route:${p}/GET /api/contacts/:contactId heuristic`,
+      `file:${p}/test/contacts.test.ts -> route:${p}/GET /api/deals heuristic`,
+      `file:${p}/test/contacts.test.ts -> route:${p}/POST /api/contacts heuristic`,
+      // No guard, a guard `""` passes, a second value, a call after the guard, a guard that
+      // doesn't throw, and an exported `let`.
+      `file:${p}/test/controls.test.ts -> ${controls}:59:9 unresolved DYNAMIC_URL`,
+      `file:${p}/test/controls.test.ts -> ${controls}:60:9 unresolved DYNAMIC_URL`,
+      `file:${p}/test/controls.test.ts -> ${controls}:61:9 unresolved DYNAMIC_URL`,
+      `file:${p}/test/controls.test.ts -> ${controls}:62:9 unresolved DYNAMIC_URL`,
+      `file:${p}/test/controls.test.ts -> ${controls}:63:9 unresolved DYNAMIC_URL`,
+      `file:${p}/test/controls.test.ts -> ${controls}:64:9 unresolved DYNAMIC_URL`,
+    ]);
+  });
+
   it("param-default-base: a parameter property's default is the base when no new passes it (M12.1d)", async () => {
     const g = await run("param-default-base");
     const p = "param-default-base";
