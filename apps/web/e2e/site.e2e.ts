@@ -64,6 +64,22 @@ test("the landing page renders dark first, with our fonts, under a nonce CSP", a
   expect(image.status()).toBe(200);
   expect(image.headers()["content-type"]).toBe("image/svg+xml; charset=utf-8");
 
+  // The PR bot's screenshots (M16.1c): static files, one per shot in this theme, loaded once
+  // scrolled to (lazy) and allowed by the CSP's `img-src 'self'`.
+  const shots = page.locator(".pr-bot__image:visible");
+  await expect(shots).toHaveCount(2);
+  for (const img of await shots.all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect(img).toHaveAttribute("src", /^\/_media\/pr-bot-(comment|check)\.png$/);
+    await expect
+      .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  await expect(page.getByRole("link", { name: "See the live PR" })).toHaveAttribute(
+    "href",
+    "https://github.com/AbhinavGonthina/gitinside-pr-demo/pull/1",
+  );
+
   await hydrated(page);
   expect(errors).toEqual([]);
 });
