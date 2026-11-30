@@ -1,0 +1,4 @@
+{
+  "name": "guarded-getter-base",
+  "dependencies": { "express": "4" }
+}

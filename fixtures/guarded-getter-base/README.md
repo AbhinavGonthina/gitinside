@@ -1,0 +1,5 @@
+# guarded-getter-base
+
+A module-level `let` read through a getter that throws when it's empty (M12.3b, ADR-0325), as in a test helper that starts the app on a free port. `test/helpers.ts` declares `let baseUrl = "";`, sets it in `startApi()` to `` `http://127.0.0.1:${port}` ``, resets it to `""` in `stopApi()`, and reads it through `getBaseUrl() { if (!baseUrl) throw …; return baseUrl; }`. The guard rules out the empty initial value and the reset, so the only value a request can send is the one `startApi()` writes. `test/contacts.test.ts` sends through the `api(path)` wrapper and calls `getBaseUrl()` directly, linking `GET /api/contacts`, `GET /api/contacts/:contactId`, `POST /api/contacts`, and `GET /api/deals` (`127.0.0.1` is `heuristic`, ADR-0158).
+
+`test/controls.test.ts` holds the controls, each request staying unresolved (`DYNAMIC_URL`) rather than guessing: a getter with no guard, a guard (`=== undefined`) that lets `""` through, a `let` with a second non-empty value, a call between the guard and the `return` (it could reset the value), a guard that only logs, and an exported `let` (another module may write it).

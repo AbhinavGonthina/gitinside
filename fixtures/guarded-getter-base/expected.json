@@ -1,0 +1,623 @@
+{
+  "analyzerVersion": "0.3.25",
+  "edges": [
+    {
+      "confidence": "exact",
+      "from": "symbol:guarded-getter-base/test/helpers.ts#api",
+      "id": "calls:symbol:guarded-getter-base/test/helpers.ts#api->symbol:guarded-getter-base/test/helpers.ts#getBaseUrl",
+      "kind": "calls",
+      "sites": [
+        {
+          "args": 0,
+          "column": 30,
+          "file": "test/helpers.ts",
+          "line": 29
+        }
+      ],
+      "to": "symbol:guarded-getter-base/test/helpers.ts#getBaseUrl"
+    },
+    {
+      "confidence": "heuristic",
+      "from": "file:guarded-getter-base/test/contacts.test.ts",
+      "id": "http:file:guarded-getter-base/test/contacts.test.ts->route:guarded-getter-base/GET /api/contacts",
+      "kind": "http",
+      "label": "GET /api/contacts",
+      "sites": [
+        {
+          "column": 9,
+          "file": "test/contacts.test.ts",
+          "line": 8,
+          "request": "GET http://127.0.0.1:{}/api/contacts"
+        }
+      ],
+      "to": "route:guarded-getter-base/GET /api/contacts"
+    },
+    {
+      "confidence": "heuristic",
+      "from": "file:guarded-getter-base/test/contacts.test.ts",
+      "id": "http:file:guarded-getter-base/test/contacts.test.ts->route:guarded-getter-base/GET /api/contacts/:contactId",
+      "kind": "http",
+      "label": "GET /api/contacts/:contactId",
+      "sites": [
+        {
+          "column": 9,
+          "file": "test/contacts.test.ts",
+          "line": 12,
+          "request": "GET http://127.0.0.1:{}/api/contacts/42"
+        }
+      ],
+      "to": "route:guarded-getter-base/GET /api/contacts/:contactId"
+    },
+    {
+      "confidence": "heuristic",
+      "from": "file:guarded-getter-base/test/contacts.test.ts",
+      "id": "http:file:guarded-getter-base/test/contacts.test.ts->route:guarded-getter-base/GET /api/deals",
+      "kind": "http",
+      "label": "GET /api/deals",
+      "sites": [
+        {
+          "column": 9,
+          "file": "test/contacts.test.ts",
+          "line": 20,
+          "request": "GET http://127.0.0.1:{}/api/deals"
+        }
+      ],
+      "to": "route:guarded-getter-base/GET /api/deals"
+    },
+    {
+      "confidence": "heuristic",
+      "from": "file:guarded-getter-base/test/contacts.test.ts",
+      "id": "http:file:guarded-getter-base/test/contacts.test.ts->route:guarded-getter-base/POST /api/contacts",
+      "kind": "http",
+      "label": "POST /api/contacts",
+      "sites": [
+        {
+          "column": 9,
+          "file": "test/contacts.test.ts",
+          "line": 16,
+          "request": "POST http://127.0.0.1:{}/api/contacts"
+        }
+      ],
+      "to": "route:guarded-getter-base/POST /api/contacts"
+    },
+    {
+      "confidence": "unresolved",
+      "from": "file:guarded-getter-base/test/controls.test.ts",
+      "id": "http:file:guarded-getter-base/test/controls.test.ts->unresolved:guarded-getter-base/test/controls.test.ts:59:9",
+      "kind": "http",
+      "reason": "DYNAMIC_URL",
+      "sites": [
+        {
+          "column": 9,
+          "file": "test/controls.test.ts",
+          "line": 59
+        }
+      ],
+      "to": "unresolved:guarded-getter-base/test/controls.test.ts:59:9"
+    },
+    {
+      "confidence": "unresolved",
+      "from": "file:guarded-getter-base/test/controls.test.ts",
+      "id": "http:file:guarded-getter-base/test/controls.test.ts->unresolved:guarded-getter-base/test/controls.test.ts:60:9",
+      "kind": "http",
+      "reason": "DYNAMIC_URL",
+      "sites": [
+        {
+          "column": 9,
+          "file": "test/controls.test.ts",
+          "line": 60
+        }
+      ],
+      "to": "unresolved:guarded-getter-base/test/controls.test.ts:60:9"
+    },
+    {
+      "confidence": "unresolved",
+      "from": "file:guarded-getter-base/test/controls.test.ts",
+      "id": "http:file:guarded-getter-base/test/controls.test.ts->unresolved:guarded-getter-base/test/controls.test.ts:61:9",
+      "kind": "http",
+      "reason": "DYNAMIC_URL",
+      "sites": [
+        {
+          "column": 9,
+          "file": "test/controls.test.ts",
+          "line": 61
+        }
+      ],
+      "to": "unresolved:guarded-getter-base/test/controls.test.ts:61:9"
+    },
+    {
+      "confidence": "unresolved",
+      "from": "file:guarded-getter-base/test/controls.test.ts",
+      "id": "http:file:guarded-getter-base/test/controls.test.ts->unresolved:guarded-getter-base/test/controls.test.ts:62:9",
+      "kind": "http",
+      "reason": "DYNAMIC_URL",
+      "sites": [
+        {
+          "column": 9,
+          "file": "test/controls.test.ts",
+          "line": 62
+        }
+      ],
+      "to": "unresolved:guarded-getter-base/test/controls.test.ts:62:9"
+    },
+    {
+      "confidence": "unresolved",
+      "from": "file:guarded-getter-base/test/controls.test.ts",
+      "id": "http:file:guarded-getter-base/test/controls.test.ts->unresolved:guarded-getter-base/test/controls.test.ts:63:9",
+      "kind": "http",
+      "reason": "DYNAMIC_URL",
+      "sites": [
+        {
+          "column": 9,
+          "file": "test/controls.test.ts",
+          "line": 63
+        }
+      ],
+      "to": "unresolved:guarded-getter-base/test/controls.test.ts:63:9"
+    },
+    {
+      "confidence": "unresolved",
+      "from": "file:guarded-getter-base/test/controls.test.ts",
+      "id": "http:file:guarded-getter-base/test/controls.test.ts->unresolved:guarded-getter-base/test/controls.test.ts:64:9",
+      "kind": "http",
+      "reason": "DYNAMIC_URL",
+      "sites": [
+        {
+          "column": 9,
+          "file": "test/controls.test.ts",
+          "line": 64
+        }
+      ],
+      "to": "unresolved:guarded-getter-base/test/controls.test.ts:64:9"
+    },
+    {
+      "confidence": "exact",
+      "from": "file:guarded-getter-base/test/contacts.test.ts",
+      "id": "imports:file:guarded-getter-base/test/contacts.test.ts->file:guarded-getter-base/test/helpers.ts",
+      "kind": "imports",
+      "sites": [
+        {
+          "column": 52,
+          "file": "test/contacts.test.ts",
+          "line": 2
+        }
+      ],
+      "to": "file:guarded-getter-base/test/helpers.ts"
+    },
+    {
+      "confidence": "exact",
+      "from": "file:guarded-getter-base/test/helpers.ts",
+      "id": "imports:file:guarded-getter-base/test/helpers.ts->file:guarded-getter-base/src/app.ts",
+      "kind": "imports",
+      "sites": [
+        {
+          "column": 17,
+          "file": "test/helpers.ts",
+          "line": 3
+        }
+      ],
+      "to": "file:guarded-getter-base/src/app.ts"
+    }
+  ],
+  "nodes": [
+    {
+      "hash": "73615b826a9cea0237b1293670bcdbafbd629f3606079d582e2b110f8edb343a",
+      "id": "file:guarded-getter-base/src/app.ts",
+      "kind": "file",
+      "label": "app.ts",
+      "parentId": "module:guarded-getter-base/src",
+      "path": "src/app.ts"
+    },
+    {
+      "hash": "0b02f4c219f303e31118d8735c2328f7405a2ec5c062b2c18e89ad08421679bf",
+      "id": "file:guarded-getter-base/test/contacts.test.ts",
+      "kind": "file",
+      "label": "contacts.test.ts",
+      "parentId": "module:guarded-getter-base/test",
+      "path": "test/contacts.test.ts"
+    },
+    {
+      "hash": "cbafaa49f5b7f6478be666345db128bdc8aa511a262fd3e4554427684ac23211",
+      "id": "file:guarded-getter-base/test/controls.test.ts",
+      "kind": "file",
+      "label": "controls.test.ts",
+      "parentId": "module:guarded-getter-base/test",
+      "path": "test/controls.test.ts"
+    },
+    {
+      "hash": "87879c14f1178892ee5c3afd997855687c966079d4894adb1952fe250430816d",
+      "id": "file:guarded-getter-base/test/helpers.ts",
+      "kind": "file",
+      "label": "helpers.ts",
+      "parentId": "module:guarded-getter-base/test",
+      "path": "test/helpers.ts"
+    },
+    {
+      "id": "module:guarded-getter-base/src",
+      "kind": "module",
+      "label": "src",
+      "parentId": "service:guarded-getter-base/",
+      "path": "src"
+    },
+    {
+      "id": "module:guarded-getter-base/test",
+      "kind": "module",
+      "label": "test",
+      "parentId": "service:guarded-getter-base/",
+      "path": "test"
+    },
+    {
+      "id": "route:guarded-getter-base/GET /api/contacts",
+      "kind": "route",
+      "label": "GET /api/contacts",
+      "layer": "backend",
+      "method": "GET",
+      "parentId": "file:guarded-getter-base/src/app.ts",
+      "path": "/api/contacts",
+      "source": {
+        "column": 10,
+        "file": "src/app.ts",
+        "line": 4
+      }
+    },
+    {
+      "id": "route:guarded-getter-base/GET /api/contacts/:contactId",
+      "kind": "route",
+      "label": "GET /api/contacts/:contactId",
+      "layer": "backend",
+      "method": "GET",
+      "parentId": "file:guarded-getter-base/src/app.ts",
+      "path": "/api/contacts/:contactId",
+      "source": {
+        "column": 10,
+        "file": "src/app.ts",
+        "line": 10
+      }
+    },
+    {
+      "id": "route:guarded-getter-base/GET /api/deals",
+      "kind": "route",
+      "label": "GET /api/deals",
+      "layer": "backend",
+      "method": "GET",
+      "parentId": "file:guarded-getter-base/src/app.ts",
+      "path": "/api/deals",
+      "source": {
+        "column": 5,
+        "file": "src/app.ts",
+        "line": 17
+      }
+    },
+    {
+      "id": "route:guarded-getter-base/GET /api/health",
+      "kind": "route",
+      "label": "GET /api/health",
+      "layer": "backend",
+      "method": "GET",
+      "parentId": "file:guarded-getter-base/src/app.ts",
+      "path": "/api/health",
+      "source": {
+        "column": 5,
+        "file": "src/app.ts",
+        "line": 20
+      }
+    },
+    {
+      "id": "route:guarded-getter-base/POST /api/contacts",
+      "kind": "route",
+      "label": "POST /api/contacts",
+      "layer": "backend",
+      "method": "POST",
+      "parentId": "file:guarded-getter-base/src/app.ts",
+      "path": "/api/contacts",
+      "source": {
+        "column": 10,
+        "file": "src/app.ts",
+        "line": 7
+      }
+    },
+    {
+      "framework": "express",
+      "id": "service:guarded-getter-base/",
+      "kind": "service",
+      "label": "guarded-getter-base",
+      "layer": "backend",
+      "parentId": "system:root",
+      "root": ""
+    },
+    {
+      "exported": true,
+      "id": "symbol:guarded-getter-base/src/app.ts#app",
+      "kind": "symbol",
+      "label": "app",
+      "parentId": "file:guarded-getter-base/src/app.ts",
+      "source": {
+        "column": 7,
+        "endLine": 14,
+        "file": "src/app.ts",
+        "line": 14
+      },
+      "symbolKind": "variable"
+    },
+    {
+      "exported": true,
+      "id": "symbol:guarded-getter-base/test/controls.test.ts#exported",
+      "kind": "symbol",
+      "label": "exported",
+      "parentId": "file:guarded-getter-base/test/controls.test.ts",
+      "source": {
+        "column": 12,
+        "endLine": 10,
+        "file": "test/controls.test.ts",
+        "line": 10
+      },
+      "symbolKind": "variable"
+    },
+    {
+      "exported": false,
+      "id": "symbol:guarded-getter-base/test/controls.test.ts#getBetween",
+      "kind": "symbol",
+      "label": "getBetween",
+      "parentId": "file:guarded-getter-base/test/controls.test.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 33,
+        "file": "test/controls.test.ts",
+        "line": 29
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": false,
+      "id": "symbol:guarded-getter-base/test/controls.test.ts#getChecked",
+      "kind": "symbol",
+      "label": "getChecked",
+      "parentId": "file:guarded-getter-base/test/controls.test.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 22,
+        "file": "test/controls.test.ts",
+        "line": 19
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": false,
+      "id": "symbol:guarded-getter-base/test/controls.test.ts#getExported",
+      "kind": "symbol",
+      "label": "getExported",
+      "parentId": "file:guarded-getter-base/test/controls.test.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 43,
+        "file": "test/controls.test.ts",
+        "line": 40
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": false,
+      "id": "symbol:guarded-getter-base/test/controls.test.ts#getTwice",
+      "kind": "symbol",
+      "label": "getTwice",
+      "parentId": "file:guarded-getter-base/test/controls.test.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 27,
+        "file": "test/controls.test.ts",
+        "line": 24
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": false,
+      "id": "symbol:guarded-getter-base/test/controls.test.ts#getUnguarded",
+      "kind": "symbol",
+      "label": "getUnguarded",
+      "parentId": "file:guarded-getter-base/test/controls.test.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 17,
+        "file": "test/controls.test.ts",
+        "line": 15
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": false,
+      "id": "symbol:guarded-getter-base/test/controls.test.ts#getWarned",
+      "kind": "symbol",
+      "label": "getWarned",
+      "parentId": "file:guarded-getter-base/test/controls.test.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 38,
+        "file": "test/controls.test.ts",
+        "line": 35
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:guarded-getter-base/test/controls.test.ts#moveTwice",
+      "kind": "symbol",
+      "label": "moveTwice",
+      "parentId": "file:guarded-getter-base/test/controls.test.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 56,
+        "file": "test/controls.test.ts",
+        "line": 54
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:guarded-getter-base/test/helpers.ts#api",
+      "kind": "symbol",
+      "label": "api",
+      "parentId": "file:guarded-getter-base/test/helpers.ts",
+      "requiredParams": 1,
+      "source": {
+        "column": 1,
+        "endLine": 31,
+        "file": "test/helpers.ts",
+        "line": 28
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:guarded-getter-base/test/helpers.ts#getBaseUrl",
+      "kind": "symbol",
+      "label": "getBaseUrl",
+      "parentId": "file:guarded-getter-base/test/helpers.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 12,
+        "file": "test/helpers.ts",
+        "line": 9
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:guarded-getter-base/test/helpers.ts#startApi",
+      "kind": "symbol",
+      "label": "startApi",
+      "parentId": "file:guarded-getter-base/test/helpers.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 20,
+        "file": "test/helpers.ts",
+        "line": 14
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:guarded-getter-base/test/helpers.ts#stopApi",
+      "kind": "symbol",
+      "label": "stopApi",
+      "parentId": "file:guarded-getter-base/test/helpers.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 26,
+        "file": "test/helpers.ts",
+        "line": 22
+      },
+      "symbolKind": "function"
+    },
+    {
+      "id": "system:root",
+      "kind": "system",
+      "label": "guarded-getter-base",
+      "parentId": null
+    },
+    {
+      "detail": "the URL starts with a value only known at runtime",
+      "expression": "fetch(`${getUnguarded()}/api/health`)",
+      "id": "unresolved:guarded-getter-base/test/controls.test.ts:59:9",
+      "kind": "unresolved",
+      "label": "GET `${getUnguarded()}/api/health`",
+      "parentId": "service:guarded-getter-base/",
+      "reason": "DYNAMIC_URL",
+      "source": {
+        "column": 9,
+        "file": "test/controls.test.ts",
+        "line": 59
+      }
+    },
+    {
+      "detail": "the URL starts with a value only known at runtime",
+      "expression": "fetch(`${getChecked()}/api/health`)",
+      "id": "unresolved:guarded-getter-base/test/controls.test.ts:60:9",
+      "kind": "unresolved",
+      "label": "GET `${getChecked()}/api/health`",
+      "parentId": "service:guarded-getter-base/",
+      "reason": "DYNAMIC_URL",
+      "source": {
+        "column": 9,
+        "file": "test/controls.test.ts",
+        "line": 60
+      }
+    },
+    {
+      "detail": "the URL starts with a value only known at runtime",
+      "expression": "fetch(`${getTwice()}/api/health`)",
+      "id": "unresolved:guarded-getter-base/test/controls.test.ts:61:9",
+      "kind": "unresolved",
+      "label": "GET `${getTwice()}/api/health`",
+      "parentId": "service:guarded-getter-base/",
+      "reason": "DYNAMIC_URL",
+      "source": {
+        "column": 9,
+        "file": "test/controls.test.ts",
+        "line": 61
+      }
+    },
+    {
+      "detail": "the URL starts with a value only known at runtime",
+      "expression": "fetch(`${getBetween()}/api/health`)",
+      "id": "unresolved:guarded-getter-base/test/controls.test.ts:62:9",
+      "kind": "unresolved",
+      "label": "GET `${getBetween()}/api/health`",
+      "parentId": "service:guarded-getter-base/",
+      "reason": "DYNAMIC_URL",
+      "source": {
+        "column": 9,
+        "file": "test/controls.test.ts",
+        "line": 62
+      }
+    },
+    {
+      "detail": "the URL starts with a value only known at runtime",
+      "expression": "fetch(`${getWarned()}/api/health`)",
+      "id": "unresolved:guarded-getter-base/test/controls.test.ts:63:9",
+      "kind": "unresolved",
+      "label": "GET `${getWarned()}/api/health`",
+      "parentId": "service:guarded-getter-base/",
+      "reason": "DYNAMIC_URL",
+      "source": {
+        "column": 9,
+        "file": "test/controls.test.ts",
+        "line": 63
+      }
+    },
+    {
+      "detail": "the URL starts with a value only known at runtime",
+      "expression": "fetch(`${getExported()}/api/health`)",
+      "id": "unresolved:guarded-getter-base/test/controls.test.ts:64:9",
+      "kind": "unresolved",
+      "label": "GET `${getExported()}/api/health`",
+      "parentId": "service:guarded-getter-base/",
+      "reason": "DYNAMIC_URL",
+      "source": {
+        "column": 9,
+        "file": "test/controls.test.ts",
+        "line": 64
+      }
+    }
+  ],
+  "repo": {
+    "name": "guarded-getter-base",
+    "owner": "fixtures"
+  },
+  "schemaVersion": "1.0.0",
+  "warnings": [
+    {
+      "code": "TSCONFIG_MISSING",
+      "message": "no tsconfig.json or jsconfig.json; using default compiler options"
+    }
+  ]
+}

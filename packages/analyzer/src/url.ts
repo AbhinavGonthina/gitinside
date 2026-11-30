@@ -69,7 +69,8 @@
  *   (`urls.files(id)`, `urls["files"](id)`), or a `const` holding React's `useCallback(fn, deps)`
  *   (`fn`) or `useMemo(() => fn, deps)` (`fn`), the hooks imported from `react` (React's docs:
  *   both give back that function). Builders calling builders are read too, within
- *   {@link MAX_HOPS} and {@link MAX_STEPS}.
+ *   {@link MAX_HOPS} and {@link MAX_STEPS}. A guarded getter, `if (!x) throw …; return x;`
+ *   (M12.3b, ADR-0325), is read as a builder returning `x`, whose guard `lets.ts` uses.
  * - `this.<field>` in a class's instance member when the class writes the field once, in its
  *   initializer or a top-level constructor statement, and nothing else may (`fields.ts`,
  *   M9.1a7a, ADR-0253): the value written, read at `heuristic` (`this.endpoint =
@@ -165,7 +166,7 @@ import type { SymbolResolver } from "./calls.js";
 import type { BaseJoin, HttpCallSite, HttpClient } from "./http.js";
 import type { ServiceProgram } from "./program.js";
 import { createFieldReader, thisAccess, type MemberAccess } from "./fields.js";
-import { letValues } from "./lets.js";
+import { guardedGetterReturn, letValues } from "./lets.js";
 import { isJsExpando, propertyName, unwrap } from "./symbols.js";
 import {
   createValueReader,
@@ -420,13 +421,17 @@ function memberReturn(fn: ts.FunctionLikeDeclaration): ts.Expression | undefined
 /**
  * What a string builder returns (M5C.7d): a function, not async or a generator, with only
  * plain identifier parameters, whose body returns one template, string, or `+` concatenation.
- * A class method or getter may make calls first ({@link memberReturn}).
+ * A class method or getter may make calls first ({@link memberReturn}). A guarded getter's
+ * returned identifier counts too (M12.3b, `guardedGetterReturn`).
  */
 function builderBody(fn: ts.FunctionLikeDeclaration): ts.Expression | undefined {
   if (fn.asteriskToken || (ts.getCombinedModifierFlags(fn) & ts.ModifierFlags.Async) !== 0) {
     return undefined;
   }
   if (fn.parameters.some((p) => p.dotDotDotToken || !ts.isIdentifier(p.name))) return undefined;
+  // A getter that throws on an empty value, then returns it (M12.3b, `lets.ts`).
+  const guarded = guardedGetterReturn(fn);
+  if (guarded) return guarded;
   const value = ts.isClassLike(fn.parent) ? memberReturn(fn) : returnedExpression(fn);
   const e = value && unwrap(value);
   if (!e) return undefined;

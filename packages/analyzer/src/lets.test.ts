@@ -28,6 +28,12 @@ function compile(lines: string[]) {
     ) {
       reads.push(n.arguments[0]);
     }
+    // A getter's `return url;` (M12.3b).
+    if (ts.isReturnStatement(n) && n.expression) {
+      let e = n.expression;
+      while (ts.isParenthesizedExpression(e)) e = e.expression;
+      if (ts.isIdentifier(e) && e.text === "url") reads.push(e);
+    }
     ts.forEachChild(n, visit);
   };
   visit(file);
@@ -294,6 +300,133 @@ describe("letValues", () => {
         "}",
       ]),
     ).toEqual(["unknown"]);
+  });
+
+  it("reads a let past a throwing `!url` guard as its one non-falsy write (M12.3b)", () => {
+    const at = (initializer: string, ...writes: string[]): string =>
+      valuesAt([
+        "declare function on(f: () => void): void;",
+        `let url${initializer};`,
+        ...writes.map((w) => `on(() => { url = ${w}; });`),
+        "export function getUrl() {",
+        "  if (!url) throw new Error('not started');",
+        "  return url;",
+        "}",
+      ]).join(", ");
+    const set = "`http://127.0.0.1:${4000}`";
+    expect(at(" = ''", set, "''")).toBe(set);
+    for (const falsy of ["''", '""', "``", "null", "undefined", "false", "0", "void 0", "('')"]) {
+      expect(at(` = ${falsy}`, falsy, set, falsy), falsy).toBe(set);
+    }
+    // No initializer, several resets.
+    expect(at("", set, "undefined", "null")).toBe(set);
+    // Without the guard, the initializer and the reset may be read.
+    expect(
+      valuesAt([
+        "declare function on(f: () => void): void;",
+        "let url = '';",
+        "on(() => { url = '/a'; });",
+        "export function getUrl() { return url; }",
+      ]),
+    ).toEqual(["unknown"]);
+  });
+
+  it("leaves a guarded let unknown when more than one value can pass the guard (M12.3b)", () => {
+    const at = (...lines: string[]): string =>
+      valuesAt([
+        "declare function on(f: () => void): void;",
+        "declare const DEFAULT: string;",
+        "declare function touch(): void;",
+        ...lines,
+      ]).join(", ");
+    const getter = (...body: string[]): string[] => ["export function getUrl() {", ...body, "}"];
+    const guarded = getter("if (!url) throw new Error();", "return url;");
+    const cases: [string, string[]][] = [
+      [
+        "two values",
+        ["let url = '';", "on(() => { url = '/a'; });", "on(() => { url = '/b'; });", ...guarded],
+      ],
+      [
+        "a reset to a variable",
+        [
+          "let url = '';",
+          "on(() => { url = '/a'; });",
+          "on(() => { url = DEFAULT; });",
+          ...guarded,
+        ],
+      ],
+      [
+        "a non-literal initializer",
+        ["let url = DEFAULT;", "on(() => { url = '/a'; });", ...guarded],
+      ],
+      ["a truthy initializer", ["let url = '/x';", "on(() => { url = '/a'; });", ...guarded]],
+      [
+        "a top-level write",
+        ["let url = '';", "url = '';", "on(() => { url = '/a'; });", ...guarded],
+      ],
+      ["a value reading itself", ["let url = '';", "on(() => { url = url + '/a'; });", ...guarded]],
+      [
+        "a guard letting '' through",
+        [
+          "let url = '';",
+          "on(() => { url = '/a'; });",
+          ...getter("if (url === undefined) throw new Error();", "return url;"),
+        ],
+      ],
+      [
+        "a guard on another name",
+        [
+          "let url = '';",
+          "let other = '';",
+          "on(() => { url = '/a'; });",
+          ...getter("if (!other) throw new Error();", "return url;"),
+        ],
+      ],
+      [
+        "a guard that returns",
+        [
+          "let url = '';",
+          "on(() => { url = '/a'; });",
+          ...getter("if (!url) return;", "return url;"),
+        ],
+      ],
+      [
+        "a guard with an else",
+        [
+          "let url = '';",
+          "on(() => { url = '/a'; });",
+          ...getter("if (!url) throw new Error(); else touch();", "return url;"),
+        ],
+      ],
+      [
+        "a guard block doing more",
+        [
+          "let url = '';",
+          "on(() => { url = '/a'; });",
+          ...getter("if (!url) { touch(); throw new Error(); }", "return url;"),
+        ],
+      ],
+      [
+        "a call between",
+        [
+          "let url = '';",
+          "on(() => { url = '/a'; });",
+          ...getter("if (!url) throw new Error();", "touch();", "return url;"),
+        ],
+      ],
+      [
+        "a read in the writing function",
+        [
+          "let url = '';",
+          "on(() => {",
+          "  url = '/a';",
+          "  if (!url) throw new Error();",
+          "  return url;",
+          "});",
+        ],
+      ],
+    ];
+    for (const [what, lines] of cases) expect.soft(at(...lines), what).toBe("unknown");
   });
 
   it("walks the declaring function once per declaration, not once per read", () => {
