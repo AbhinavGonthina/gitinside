@@ -10,4 +10,6 @@ The pull request ("Version the orders API") does three ordinary things that CI w
 - adds `POST /:id/refund` straight in `routes/orders.ts`, which imports and calls `refundOrder` from `billing/stripe.ts`: **2 `routes-skip-billing` errors** (the import and the call), so the Check Run fails;
 - posts each new order to `hooks.slack.com` from `createOrder`: **1 `known-hosts` warning**.
 
+It's published as [`AbhinavGonthina/gitinside-pr-demo`](https://github.com/AbhinavGonthina/gitinside-pr-demo): `main` is `base/` (`028abc2`) and [pull request #1](https://github.com/AbhinavGonthina/gitinside-pr-demo/pull/1) is `head/` (`51c7706`). The bot's comment and its failing [Check Run](https://github.com/AbhinavGonthina/gitinside-pr-demo/runs/141751083674) are screenshot in `docs/media/pr-bot-*.png`. Editing these files doesn't update the demo: it's never pushed again.
+
 No `expected.json` here (no golden, digest, or analyzer version change). The worker's diff job test (`apps/worker/src/diffJob.test.ts`, "posts the demo PR's …") runs the real analyzer on both sides and checks the comment and Check Run. Diff's fixture rename check skips this folder, like the `diff-*` pairs.
