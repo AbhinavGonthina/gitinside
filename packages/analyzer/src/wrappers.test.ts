@@ -449,6 +449,29 @@ describe("inlineWrappers", () => {
     ]);
   });
 
+  it("reads a method destructured from the options through a chain (M12.3a)", async () => {
+    await put("package.json", JSON.stringify({ name: "web" }));
+    await put("src/http.ts", [
+      "type Options = { method?: string };",
+      'export const req = (path: string, { method = "GET" }: Options = {}) =>',
+      '  fetch("/api" + path, { method });',
+      'export const edit = (path: string, { method = "PATCH" }: Options = {}) =>',
+      "  req(path, { method });",
+      "export const strict = (path: string, { method }: Options) => req(path, { method });",
+      "export async function use() {",
+      '  await edit("/a");',
+      '  await edit("/b", { method: "PUT" });',
+      '  await strict("/c", {});',
+      "}",
+    ]);
+    // `strict`'s caller sets no method and the pattern has no default: `req` gets `undefined`.
+    expect(await summary()).toEqual([
+      "src/http.ts:8 PATCH /api/a [use] <- src/http.ts:3",
+      "src/http.ts:9 PUT /api/b [use] <- src/http.ts:3",
+      "src/http.ts:10 GET /api/c [use] <- src/http.ts:3",
+    ]);
+  });
+
   it("reads a method that a spread parameter overrides", async () => {
     await put("package.json", JSON.stringify({ name: "web" }));
     await put("src/http.ts", [

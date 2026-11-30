@@ -75,6 +75,7 @@ const NAMES = [
   "shared-condition-method",
   "component-props",
   "spread-chain-method",
+  "destructured-method",
   "conditional-spread-method",
   "ambiguous-routes",
   "wrapper-fetch",
@@ -1103,6 +1104,28 @@ describe("M2 pattern fixtures produce the expected edge and confidence", () => {
       // Options the analyzer can't see, and a spread of a call's result, could set any method.
       `${history}#syncHistory -> unresolved:${p}/src/history.ts:25:10 unresolved AMBIGUOUS`,
       `${history}#touchHistory -> unresolved:${p}/src/history.ts:30:10 unresolved AMBIGUOUS`,
+    ]);
+  });
+
+  it("destructured-method: a method destructured from a wrapper's options takes the caller's, else its default (M12.3a)", async () => {
+    const g = await run("destructured-method");
+    const p = "destructured-method";
+    const session = `symbol:${p}/src/session.ts`;
+    // Controls: a nested pattern (`deepDelete`), a runtime default (`peek`), a method the
+    // helper reassigns (`refresh`), options the analyzer can't see (`replay`), and a fixed
+    // route, which a destructured method doesn't make a wrapper (`endSession`, at its site).
+    expect(links(g, "http")).toEqual([
+      `symbol:${p}/src/client.ts#endSession -> unresolved:${p}/src/client.ts:26:3 unresolved AMBIGUOUS`,
+      `${session}#deepDelete -> unresolved:${p}/src/session.ts:54:10 unresolved AMBIGUOUS`,
+      `${session}#login -> route:${p}/POST /api/session exact`,
+      `${session}#logout -> route:${p}/DELETE /api/session exact`,
+      `${session}#peek -> unresolved:${p}/src/session.ts:44:10 unresolved AMBIGUOUS`,
+      `${session}#readSession -> route:${p}/GET /api/session exact`,
+      `${session}#readWithToken -> route:${p}/GET /api/session exact`,
+      `${session}#refresh -> unresolved:${p}/src/session.ts:49:10 unresolved AMBIGUOUS`,
+      `${session}#replay -> unresolved:${p}/src/session.ts:39:10 unresolved AMBIGUOUS`,
+      `${session}#sendLogin -> route:${p}/POST /api/session exact`,
+      `${session}#sendRead -> route:${p}/GET /api/session exact`,
     ]);
   });
 

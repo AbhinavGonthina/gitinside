@@ -1,0 +1,4 @@
+{
+  "name": "destructured-method",
+  "dependencies": { "express": "4" }
+}

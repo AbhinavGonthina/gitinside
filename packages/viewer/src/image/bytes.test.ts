@@ -110,6 +110,7 @@ const EXPECTED: Record<string, string[]> = {
   "conditional-spread-method": ["c008213a195d3094", "4cd4041530228760", "d0abec034df6c3b8"],
   "conditional-urls": ["7b80835ae2dfcaff", "b3eda9136ca3c9be", "f958152dcfcae400"],
   "config-wrapper": ["9b37fdeb4f08d807", "d1474590e6a2dab0", "4e7661c56985e3aa"],
+  "destructured-method": ["b1a351638da107c7", "c51786ca888391bd", "4caaca0c55e392df"],
   "diff-broken-base": ["bcd4b43a268fe1d4", "8f4f6940b880d91a", "1697898c7befd3f1"],
   "diff-broken-head": ["857887a7f6f7aafb", "ad567ab1bb9a6594", "6e90d6f1aea7b8a5"],
   "diff-export-base": ["3fc81c886cc24a1e", "48aa05bb0a4561fa", "c2bfe2d50fa3a6c5"],
