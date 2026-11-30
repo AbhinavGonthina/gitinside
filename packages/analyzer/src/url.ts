@@ -46,6 +46,9 @@
  *   keeps only the base's origin, which may be an env var or `location.origin`. A site the
  *   collector marks `moduleFile` (`new URL("./font.ttf", import.meta.url)`, M9.1a4) is
  *   `NO_MATCHING_ROUTE` ({@link MODULE_FILE_DETAIL}); otherwise `import.meta.url` is a hole.
+ *   A site the collector marks `pageFunction` (inside Playwright's `page.evaluate(fn)`, M12.3c)
+ *   whose URL comes out root- or page-relative is `DYNAMIC_URL`: the page it runs in has an
+ *   origin the code doesn't give (ADR-0326). An absolute URL there is read as anywhere else.
  * - A ternary, and a local `let` read where several values may reach it (`lets.ts`): one
  *   value when every option normalizes to the same parts, their shared start and a hole
  *   when they agree up to a literal `?`, else a hole; `alternatives()` instead gives one URL
@@ -308,6 +311,8 @@ export const DYNAMIC_URL_DETAIL = {
   sdkPath: "the SDK method's request path isn't known, so its base URL isn't matched to a route",
   sdkBaseUnseen: "the SDK client is known only by its type, so its base URL isn't known",
   sdkBaseBranches: "the SDK client is built with different base URLs on different branches",
+  pageFunction:
+    "the request is relative and runs in a browser page through evaluate(), whose origin the code doesn't give",
 } as const;
 
 export type DynamicUrlDetail =
@@ -1024,7 +1029,7 @@ function fallbackOrigin(env: Extract<UrlPart, { kind: "env" }>): UrlPart {
  */
 export type SiteUrl = Pick<
   HttpCallSite,
-  "url" | "baseURL" | "baseJoin" | "urlDetail" | "moduleFile"
+  "url" | "baseURL" | "baseJoin" | "urlDetail" | "moduleFile" | "pageFunction"
 > &
   Partial<Pick<HttpCallSite, "client">>;
 
@@ -2087,6 +2092,11 @@ export function createUrlNormalizer(resolver: SymbolResolver): UrlNormalizer {
     }
     const result = toUrlPattern(url);
     if ("detail" in result) return dynamic(result.detail);
+    // Sent from a page whose origin isn't the script's service (M12.3c, ADR-0326).
+    const { base } = result.pattern;
+    if (site.pageFunction && (base.kind === "path" || base.kind === "page")) {
+      return dynamic(DYNAMIC_URL_DETAIL.pageFunction);
+    }
     return {
       resolved: true,
       pattern: result.pattern,

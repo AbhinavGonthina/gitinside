@@ -89,7 +89,7 @@ export interface FactKeys {
  * Bump when what an entry means changes without the analyzer's version changing: when the
  * facts, observed inputs, or repo-wide facts stored for the same files change.
  */
-export const KEY_FORMAT = 68;
+export const KEY_FORMAT = 69;
 
 /**
  * The SHA-256 of the entries a cold analysis of every fixture stores, per {@link KEY_FORMAT}
@@ -138,6 +138,7 @@ export const FACTS_DIGESTS: Readonly<Record<number, string>> = {
   66: "7626bd7c9c406cd1b8cc4dc85ee8bde77955fe8c3b07e37ab16dbe8aa9e102ce",
   67: "01cbcf9182708a7f31d2451158c5d1abd5e828300f85d03c213c6976e33a165f",
   68: "8922939b8d8174f28b45a82a50bf9df33e7667a79e655169b78c9d59949199bd",
+  69: "35425122992f636b2111a0f090e5cde0fa90d0e3ded97db042be23c84f33c8e7",
 };
 
 /** The {@link EntryUse} of an inputs part entry: shared by the service entries naming it. */

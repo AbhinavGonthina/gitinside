@@ -1,0 +1,400 @@
+{
+  "analyzerVersion": "0.3.26",
+  "edges": [
+    {
+      "confidence": "exact",
+      "from": "symbol:page-evaluate/src/verify.ts#local",
+      "id": "calls:symbol:page-evaluate/src/verify.ts#local->symbol:page-evaluate/src/verify.ts#evaluate",
+      "kind": "calls",
+      "sites": [
+        {
+          "args": 1,
+          "column": 10,
+          "file": "src/verify.ts",
+          "line": 58
+        }
+      ],
+      "to": "symbol:page-evaluate/src/verify.ts#evaluate"
+    },
+    {
+      "confidence": "unresolved",
+      "from": "symbol:page-evaluate/src/verify.ts#inFrame",
+      "id": "http:symbol:page-evaluate/src/verify.ts#inFrame->unresolved:page-evaluate/src/verify.ts:19:19",
+      "kind": "http",
+      "reason": "DYNAMIC_URL",
+      "sites": [
+        {
+          "column": 19,
+          "file": "src/verify.ts",
+          "line": 19
+        }
+      ],
+      "to": "unresolved:page-evaluate/src/verify.ts:19:19"
+    },
+    {
+      "confidence": "unresolved",
+      "from": "symbol:page-evaluate/src/verify.ts#inHandle",
+      "id": "http:symbol:page-evaluate/src/verify.ts#inHandle->unresolved:page-evaluate/src/verify.ts:14:36",
+      "kind": "http",
+      "reason": "DYNAMIC_URL",
+      "sites": [
+        {
+          "column": 36,
+          "file": "src/verify.ts",
+          "line": 14
+        }
+      ],
+      "to": "unresolved:page-evaluate/src/verify.ts:14:36"
+    },
+    {
+      "confidence": "unresolved",
+      "from": "symbol:page-evaluate/src/verify.ts#inPage",
+      "id": "http:symbol:page-evaluate/src/verify.ts#inPage->unresolved:page-evaluate/src/verify.ts:8:23",
+      "kind": "http",
+      "reason": "DYNAMIC_URL",
+      "sites": [
+        {
+          "column": 23,
+          "file": "src/verify.ts",
+          "line": 8
+        }
+      ],
+      "to": "unresolved:page-evaluate/src/verify.ts:8:23"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:page-evaluate/src/verify.ts#local",
+      "id": "http:symbol:page-evaluate/src/verify.ts#local->route:page-evaluate/GET /api/catalog",
+      "kind": "http",
+      "label": "GET /api/catalog",
+      "sites": [
+        {
+          "column": 25,
+          "file": "src/verify.ts",
+          "line": 58,
+          "request": "GET /api/catalog"
+        }
+      ],
+      "to": "route:page-evaluate/GET /api/catalog"
+    },
+    {
+      "confidence": "heuristic",
+      "from": "symbol:page-evaluate/src/verify.ts#loopbackInPage",
+      "id": "http:symbol:page-evaluate/src/verify.ts#loopbackInPage->route:page-evaluate/GET /api/catalog",
+      "kind": "http",
+      "label": "GET /api/catalog",
+      "sites": [
+        {
+          "column": 30,
+          "file": "src/verify.ts",
+          "line": 34,
+          "request": "GET http://localhost:8787/api/catalog"
+        }
+      ],
+      "to": "route:page-evaluate/GET /api/catalog"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:page-evaluate/src/verify.ts#mapped",
+      "id": "http:symbol:page-evaluate/src/verify.ts#mapped->route:page-evaluate/GET /api/catalog",
+      "kind": "http",
+      "label": "GET /api/catalog",
+      "sites": [
+        {
+          "column": 36,
+          "file": "src/verify.ts",
+          "line": 39,
+          "request": "GET /api/catalog"
+        }
+      ],
+      "to": "route:page-evaluate/GET /api/catalog"
+    },
+    {
+      "confidence": "unresolved",
+      "from": "symbol:page-evaluate/src/verify.ts#nested",
+      "id": "http:symbol:page-evaluate/src/verify.ts#nested->unresolved:page-evaluate/src/verify.ts:25:24",
+      "kind": "http",
+      "reason": "DYNAMIC_URL",
+      "sites": [
+        {
+          "column": 24,
+          "file": "src/verify.ts",
+          "line": 25
+        }
+      ],
+      "to": "unresolved:page-evaluate/src/verify.ts:25:24"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:page-evaluate/src/verify.ts#stepped",
+      "id": "http:symbol:page-evaluate/src/verify.ts#stepped->route:page-evaluate/GET /api/catalog",
+      "kind": "http",
+      "label": "GET /api/catalog",
+      "sites": [
+        {
+          "column": 42,
+          "file": "src/verify.ts",
+          "line": 50,
+          "request": "GET /api/catalog"
+        }
+      ],
+      "to": "route:page-evaluate/GET /api/catalog"
+    }
+  ],
+  "nodes": [
+    {
+      "hash": "256e1c81ac952ba9206cf146ea3f5296f1d32c93437dc53ab8411db3599f9736",
+      "id": "file:page-evaluate/src/server.ts",
+      "kind": "file",
+      "label": "server.ts",
+      "parentId": "module:page-evaluate/src",
+      "path": "src/server.ts"
+    },
+    {
+      "hash": "77fa8f070778635e99e3acf45089e9da538282d625c2503a6fc1c50c5f7e02bf",
+      "id": "file:page-evaluate/src/verify.ts",
+      "kind": "file",
+      "label": "verify.ts",
+      "parentId": "module:page-evaluate/src",
+      "path": "src/verify.ts"
+    },
+    {
+      "id": "module:page-evaluate/src",
+      "kind": "module",
+      "label": "src",
+      "parentId": "service:page-evaluate/",
+      "path": "src"
+    },
+    {
+      "id": "route:page-evaluate/GET /api/catalog",
+      "kind": "route",
+      "label": "GET /api/catalog",
+      "layer": "backend",
+      "method": "GET",
+      "parentId": "file:page-evaluate/src/server.ts",
+      "path": "/api/catalog",
+      "source": {
+        "column": 8,
+        "file": "src/server.ts",
+        "line": 5
+      }
+    },
+    {
+      "framework": "express",
+      "id": "service:page-evaluate/",
+      "kind": "service",
+      "label": "page-evaluate",
+      "layer": "backend",
+      "parentId": "system:root",
+      "root": ""
+    },
+    {
+      "exported": false,
+      "id": "symbol:page-evaluate/src/verify.ts#evaluate",
+      "kind": "symbol",
+      "label": "evaluate",
+      "parentId": "file:page-evaluate/src/verify.ts",
+      "requiredParams": 1,
+      "source": {
+        "column": 1,
+        "endLine": 56,
+        "file": "src/verify.ts",
+        "line": 54
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:page-evaluate/src/verify.ts#inFrame",
+      "kind": "symbol",
+      "label": "inFrame",
+      "parentId": "file:page-evaluate/src/verify.ts",
+      "requiredParams": 1,
+      "source": {
+        "column": 1,
+        "endLine": 21,
+        "file": "src/verify.ts",
+        "line": 17
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:page-evaluate/src/verify.ts#inHandle",
+      "kind": "symbol",
+      "label": "inHandle",
+      "parentId": "file:page-evaluate/src/verify.ts",
+      "requiredParams": 1,
+      "source": {
+        "column": 1,
+        "endLine": 15,
+        "file": "src/verify.ts",
+        "line": 13
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:page-evaluate/src/verify.ts#inPage",
+      "kind": "symbol",
+      "label": "inPage",
+      "parentId": "file:page-evaluate/src/verify.ts",
+      "requiredParams": 1,
+      "source": {
+        "column": 1,
+        "endLine": 11,
+        "file": "src/verify.ts",
+        "line": 6
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:page-evaluate/src/verify.ts#local",
+      "kind": "symbol",
+      "label": "local",
+      "parentId": "file:page-evaluate/src/verify.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 59,
+        "file": "src/verify.ts",
+        "line": 57
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:page-evaluate/src/verify.ts#loopbackInPage",
+      "kind": "symbol",
+      "label": "loopbackInPage",
+      "parentId": "file:page-evaluate/src/verify.ts",
+      "requiredParams": 1,
+      "source": {
+        "column": 1,
+        "endLine": 35,
+        "file": "src/verify.ts",
+        "line": 33
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:page-evaluate/src/verify.ts#mapped",
+      "kind": "symbol",
+      "label": "mapped",
+      "parentId": "file:page-evaluate/src/verify.ts",
+      "requiredParams": 1,
+      "source": {
+        "column": 1,
+        "endLine": 40,
+        "file": "src/verify.ts",
+        "line": 38
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:page-evaluate/src/verify.ts#nested",
+      "kind": "symbol",
+      "label": "nested",
+      "parentId": "file:page-evaluate/src/verify.ts",
+      "requiredParams": 1,
+      "source": {
+        "column": 1,
+        "endLine": 28,
+        "file": "src/verify.ts",
+        "line": 23
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:page-evaluate/src/verify.ts#stepped",
+      "kind": "symbol",
+      "label": "stepped",
+      "parentId": "file:page-evaluate/src/verify.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 51,
+        "file": "src/verify.ts",
+        "line": 49
+      },
+      "symbolKind": "function"
+    },
+    {
+      "id": "system:root",
+      "kind": "system",
+      "label": "page-evaluate",
+      "parentId": null
+    },
+    {
+      "detail": "the request is relative and runs in a browser page through evaluate(), whose origin the code doesn't give",
+      "expression": "fetch(\"api/catalog\")",
+      "id": "unresolved:page-evaluate/src/verify.ts:14:36",
+      "kind": "unresolved",
+      "label": "GET \"api/catalog\"",
+      "parentId": "service:page-evaluate/",
+      "reason": "DYNAMIC_URL",
+      "source": {
+        "column": 36,
+        "file": "src/verify.ts",
+        "line": 14
+      }
+    },
+    {
+      "detail": "the request is relative and runs in a browser page through evaluate(), whose origin the code doesn't give",
+      "expression": "fetch(`${location.origin}/api/catalog`)",
+      "id": "unresolved:page-evaluate/src/verify.ts:19:19",
+      "kind": "unresolved",
+      "label": "GET `${location.origin}/api/catalog`",
+      "parentId": "service:page-evaluate/",
+      "reason": "DYNAMIC_URL",
+      "source": {
+        "column": 19,
+        "file": "src/verify.ts",
+        "line": 19
+      }
+    },
+    {
+      "detail": "the request is relative and runs in a browser page through evaluate(), whose origin the code doesn't give",
+      "expression": "fetch(\"/api/catalog\")",
+      "id": "unresolved:page-evaluate/src/verify.ts:25:24",
+      "kind": "unresolved",
+      "label": "GET \"/api/catalog\"",
+      "parentId": "service:page-evaluate/",
+      "reason": "DYNAMIC_URL",
+      "source": {
+        "column": 24,
+        "file": "src/verify.ts",
+        "line": 25
+      }
+    },
+    {
+      "detail": "the request is relative and runs in a browser page through evaluate(), whose origin the code doesn't give",
+      "expression": "fetch(\"/api/catalog\")",
+      "id": "unresolved:page-evaluate/src/verify.ts:8:23",
+      "kind": "unresolved",
+      "label": "GET \"/api/catalog\"",
+      "parentId": "service:page-evaluate/",
+      "reason": "DYNAMIC_URL",
+      "source": {
+        "column": 23,
+        "file": "src/verify.ts",
+        "line": 8
+      }
+    }
+  ],
+  "repo": {
+    "name": "page-evaluate",
+    "owner": "fixtures"
+  },
+  "schemaVersion": "1.0.0",
+  "warnings": [
+    {
+      "code": "TSCONFIG_MISSING",
+      "message": "no tsconfig.json or jsconfig.json; using default compiler options"
+    }
+  ]
+}

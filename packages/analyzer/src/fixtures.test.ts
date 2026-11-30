@@ -10,7 +10,7 @@ import { buildExpressRoutes } from "./express.js";
 import { collectHttpCalls, type HttpCallSite } from "./http.js";
 import { buildInventory } from "./inventory.js";
 import { buildServicePrograms } from "./program.js";
-import { createUrlNormalizer } from "./url.js";
+import { createUrlNormalizer, DYNAMIC_URL_DETAIL } from "./url.js";
 import { detectWorkspace } from "./workspace.js";
 import { inlineWrappers, type HttpRequest } from "./wrappers.js";
 
@@ -76,6 +76,7 @@ const NAMES = [
   "component-props",
   "spread-chain-method",
   "destructured-method",
+  "page-evaluate",
   "conditional-spread-method",
   "ambiguous-routes",
   "wrapper-fetch",
@@ -1147,6 +1148,26 @@ describe("M2 pattern fixtures produce the expected edge and confidence", () => {
       `${session}#sendLogin -> route:${p}/POST /api/session exact`,
       `${session}#sendRead -> route:${p}/GET /api/session exact`,
     ]);
+  });
+
+  it("page-evaluate: a relative request in a function Playwright runs in a page is unresolved (M12.3c)", async () => {
+    const g = await run("page-evaluate");
+    const p = "page-evaluate";
+    const verify = `symbol:${p}/src/verify.ts`;
+    // Controls: a literal host in the page (`loopbackInPage`), another method's callback
+    // (`mapped`), `evaluate`'s second argument (`stepped`), and a plain `evaluate` (`local`).
+    expect(links(g, "http")).toEqual([
+      `${verify}#inFrame -> unresolved:${p}/src/verify.ts:19:19 unresolved DYNAMIC_URL`,
+      `${verify}#inHandle -> unresolved:${p}/src/verify.ts:14:36 unresolved DYNAMIC_URL`,
+      `${verify}#inPage -> unresolved:${p}/src/verify.ts:8:23 unresolved DYNAMIC_URL`,
+      `${verify}#local -> route:${p}/GET /api/catalog exact`,
+      `${verify}#loopbackInPage -> route:${p}/GET /api/catalog heuristic`,
+      `${verify}#mapped -> route:${p}/GET /api/catalog exact`,
+      `${verify}#nested -> unresolved:${p}/src/verify.ts:25:24 unresolved DYNAMIC_URL`,
+      `${verify}#stepped -> route:${p}/GET /api/catalog exact`,
+    ]);
+    const details = g.nodes.flatMap((n) => (n.kind === "unresolved" ? [n.detail] : []));
+    expect(new Set(details)).toEqual(new Set([DYNAMIC_URL_DETAIL.pageFunction]));
   });
 
   it("conditional-spread-method: a method before a conditional spread that can't set it stands (M5C.10e2)", async () => {
