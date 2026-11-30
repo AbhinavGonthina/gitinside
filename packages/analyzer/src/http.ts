@@ -125,8 +125,18 @@
  *   root-relative or absolute path, a path starting with a hole or held in a parameter (a
  *   helper's `new URL(path, import.meta.url)`), `new URL("", import.meta.url)`, and a `URL`
  *   whose members are assigned (`u.pathname = …`).
+ * - A call inside a function passed as the first argument of a method named `evaluate` or
+ *   `evaluateHandle` (Playwright's and Puppeteer's `page.evaluate(fn)`, `frame.evaluate(fn)`,
+ *   `locator.evaluate(fn)`; M12.3c, ADR-0326), at any depth and through parentheses and type
+ *   assertions, is collected with `pageFunction`: the function runs in the browser page the
+ *   script opened, so a relative URL there is unresolved, not the script's own origin. Any
+ *   receiver counts (without `node_modules` a `Page` is `any`); a repo object's own `evaluate`
+ *   method that calls its function in place is read the same way, and fails visibly.
  *
  * Patterns not handled:
+ * - A page function passed by name (`page.evaluate(measurePage)`), a string page function, and
+ *   Playwright's other in-page callbacks (`$eval`, `$$eval`, `waitForFunction`,
+ *   `addInitScript`): their requests are read as the script's own.
  * - Locally declared functions named `fetch` and other wrappers (`get(path)` calling
  *   `fetch(BASE + path)`) are not requests themselves; `wrappers.ts` (M2.3) inlines calls
  *   to them one level deep.
@@ -253,6 +263,39 @@ const OFETCH_EXPORTS: ReadonlySet<string> = new Set(["$fetch", "ofetch"]);
 /** ky's shorthand methods (M5C.3e), each making a request with its own name as the method. */
 const KY_METHODS: ReadonlySet<string> = new Set(["delete", "get", "head", "patch", "post", "put"]);
 
+/** Methods whose first argument Playwright and Puppeteer run in the browser page (M12.3c). */
+const PAGE_FUNCTION_METHODS: ReadonlySet<string> = new Set(["evaluate", "evaluateHandle"]);
+
+/**
+ * True when `node` is inside a function expression or arrow passed (maybe parenthesized or
+ * asserted) as the first argument of a method named `evaluate` or `evaluateHandle`, at any
+ * depth: `page.evaluate(async () => fetch("/api/x"))` sends from the page, not the script
+ * (M12.3c, ADR-0326).
+ */
+function inPageFunction(node: ts.Node): boolean {
+  for (let n = node.parent; n !== undefined; n = n.parent) {
+    if (!ts.isArrowFunction(n) && !ts.isFunctionExpression(n)) continue;
+    let argument: ts.Node = n;
+    while (
+      ts.isParenthesizedExpression(argument.parent) ||
+      ts.isAsExpression(argument.parent) ||
+      ts.isSatisfiesExpression(argument.parent)
+    ) {
+      argument = argument.parent;
+    }
+    const call = argument.parent;
+    if (
+      ts.isCallExpression(call) &&
+      call.arguments[0] === argument &&
+      ts.isPropertyAccessExpression(call.expression) &&
+      PAGE_FUNCTION_METHODS.has(call.expression.name.text)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /** The library that makes a request. */
 export type HttpClient = "fetch" | "axios" | "ofetch" | "ky";
 
@@ -329,6 +372,12 @@ export interface HttpCallSite {
    * `url.ts`'s `MODULE_FILE_DETAIL`. Absent otherwise.
    */
   moduleFile?: true;
+  /**
+   * `true` when the call is inside a function Playwright or Puppeteer runs in a browser page
+   * ({@link inPageFunction}, M12.3c, ADR-0326): the URL normalizer reports a relative URL as
+   * `DYNAMIC_URL`, since that page's origin isn't the script's service. Absent otherwise.
+   */
+  pageFunction?: true;
   /**
    * The axios `baseURL` in effect: the call's own, else the instance's. `undefined` when none
    * is set (always for `fetch`), `null` when one may be set but can't be read.
@@ -2218,6 +2267,7 @@ export function createHttpSiteCollector(
             sites.push({
               ...shape,
               ...(asset ? { moduleFile: true as const } : {}),
+              ...(inPageFunction(node) ? { pageFunction: true as const } : {}),
               sp,
               file,
               call: node,
