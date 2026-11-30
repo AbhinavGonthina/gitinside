@@ -56,6 +56,7 @@ describe("proxy", () => {
       "/api/analyze",
       "/api/badge/acme/shop.svg",
       "/icon.svg",
+      "/_media/pr-bot-comment.png",
     ]) {
       expect(source.test(path), path).toBe(false);
     }

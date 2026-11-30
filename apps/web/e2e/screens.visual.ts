@@ -45,6 +45,17 @@ const SCREENS: Record<string, (page: Page) => Promise<void>> = {
         .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
         .toBeGreaterThan(0);
     }
+    // The PR bot's screenshots (M16.1c) are lazy and below the fold: scroll each in to load it,
+    // then back to the top, where the full-page shot starts.
+    const shots = page.locator(".pr-bot__image:visible");
+    await expect(shots).toHaveCount(2);
+    for (const img of await shots.all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => (el.complete ? el.naturalWidth : 0)))
+        .toBeGreaterThan(0);
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
   },
   diagram: async (page) => {
     await openRepo(page);

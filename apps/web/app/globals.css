@@ -366,6 +366,55 @@ body:has(> [data-own-header]) > .site-header {
   font-size: var(--font-size-13);
 }
 
+/* The PR bot (M16.1c): the demo PR's comment and Check Run, GitHub's own
+   screenshots, so each sits in a hairline frame at the landing's full width
+   (their text stays legible), the live page's link under it. The frame pads
+   the shot, as the gallery's tray does: the comment's text starts at its
+   edge, and its own card border would touch ours. */
+.landing__pr-bot {
+  margin: calc(var(--space-48) * 2) 0 0;
+}
+
+.pr-bot {
+  display: grid;
+  gap: var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pr-bot__frame {
+  display: block;
+  padding: var(--space-16);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-tile);
+}
+
+.pr-bot__image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+[data-theme="light"] .pr-bot__image[data-theme-only="dark"],
+[data-theme="dark"] .pr-bot__image[data-theme-only="light"] {
+  display: none;
+}
+
+.landing a.pr-bot__caption {
+  display: inline-block;
+  margin: var(--space-8) 0 0;
+  font-size: var(--font-size-13);
+}
+
+.pr-bot__rules {
+  margin: var(--space-24) 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-body);
+}
+
 .landing__promises {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

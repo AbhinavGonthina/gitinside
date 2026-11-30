@@ -88,6 +88,98 @@ export function Gallery({ cards }: { cards: readonly DemoCard[] }) {
   );
 }
 
+/** The live demo PR (M16.1b, ADR-0323): kept open, never pushed again. */
+export const DEMO_PR_HREF = "https://github.com/AbhinavGonthina/gitinside-pr-demo/pull/1";
+
+/** The demo PR's `GitInside` Check Run, which fails on its rule violations. */
+export const DEMO_CHECK_HREF =
+  "https://github.com/AbhinavGonthina/gitinside-pr-demo/runs/141751083674";
+
+/** The `.gitinside.yml` rules format. */
+export const RULES_DOC_HREF =
+  "https://github.com/AbhinavGonthina/gitinside/blob/main/docs/RULES.md";
+
+/**
+ * The PR bot's two screenshots (`public/_media/<name>{,-light}.png`), each with its live page,
+ * its pixel size (so the page doesn't shift as it loads), and what it shows.
+ */
+export const PR_BOT_SHOTS: readonly {
+  name: string;
+  href: string;
+  label: string;
+  width: number;
+  height: number;
+  alt: string;
+}[] = [
+  {
+    name: "pr-bot-comment",
+    href: DEMO_PR_HREF,
+    label: "The comment on the demo PR",
+    width: 1600,
+    height: 1540,
+    alt: "GitInside's comment on the pull request: a diagram of the changed region, where two functions in the web app still call GET and POST /api/orders, which the PR moved to /api/v2/orders, then the two broken connections with their source lines, and three new rule violations: two errors for routes depending on billing, and a warning for a call to hooks.slack.com",
+  },
+  {
+    name: "pr-bot-check",
+    href: DEMO_CHECK_HREF,
+    label: "Its failed Check Run",
+    width: 1700,
+    height: 656,
+    alt: "The GitInside Check Run on the pull request, failed: 3 rule violations, 2 broken connections, each broken connection listed with the route it called and the route it moved to",
+  },
+];
+
+/**
+ * The PR bot on display (M16.1c): the demo PR's real comment and Check Run (static screenshots,
+ * one per theme, from `docs/media/`, served from `public/_media/`: `_` can't start a GitHub owner,
+ * so no repo page is shadowed), each linking its live page. Nobody has to install the App
+ * to see what it does. The hidden theme's image is `display: none`, so it's neither read out nor
+ * loaded (`lazy`).
+ */
+export function PrBot() {
+  return (
+    <section className="landing__pr-bot" aria-labelledby="pr-bot-title">
+      <h2 id="pr-bot-title" className="gallery__title">
+        Catch broken connections in review
+      </h2>
+      <p className="gallery__lede">
+        Install the GitHub App and each pull request gets a comment with its architecture diff and a
+        check that fails on what it breaks. In this PR on a small demo app, the API moved its orders
+        routes, but the web app still calls the old paths, which no compiler catches.{" "}
+        <a href={DEMO_PR_HREF}>See the live PR</a>
+      </p>
+      <ul className="pr-bot">
+        {PR_BOT_SHOTS.map((shot) => (
+          <li key={shot.name} className="pr-bot__shot">
+            <span className="pr-bot__frame">
+              {(["dark", "light"] as const).map((theme) => (
+                <img
+                  key={theme}
+                  className="pr-bot__image"
+                  data-theme-only={theme}
+                  src={`/_media/${shot.name}${theme === "light" ? "-light" : ""}.png`}
+                  width={shot.width}
+                  height={shot.height}
+                  alt={shot.alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ))}
+            </span>
+            <a className="pr-bot__caption" href={shot.href}>
+              {shot.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="pr-bot__rules">
+        The rules live in the repo, in a <code>.gitinside.yml</code> read as data, never run.{" "}
+        <a href={RULES_DOC_HREF}>How to write rules</a>
+      </p>
+    </section>
+  );
+}
+
 /** What you get: {@link PROMISES}, two to a row. */
 export function Promises() {
   return (
@@ -107,7 +199,7 @@ export function Promises() {
 
 /**
  * The landing page's content (UX.md "Website flows"): the slogan, one field, the demo gallery,
- * and what you get, then the site footer (M9.4a). `note` is a failed sign-in's or sign-out's explanation; "Sign in for private repos"
+ * the PR bot, and what you get, then the site footer (M9.4a). `note` is a failed sign-in's or sign-out's explanation; "Sign in for private repos"
  * (returning to the dashboard) shows while signed out, once sign-in is set up (M8.2b), and
  * "Your repos" once signed in (M8.2c).
  */
@@ -143,6 +235,7 @@ export function Landing({ signIn, note }: { signIn: SignInView; note?: string | 
           )}
         </section>
         <Gallery cards={DEMO_GALLERY} />
+        <PrBot />
         <Promises />
       </main>
       <SiteFooter />

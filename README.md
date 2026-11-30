@@ -30,6 +30,24 @@ It has four parts:
 3. **A PR bot:** the GitHub App comments each pull request's architecture diff, topped with an image of the changed region, and flags the connections it breaks, such as a request whose route the PR removed.
 4. **The explorer:** the dark-first, keyboard-driven canvas in the GIF.
 
+### The PR bot
+
+You can see the bot without installing it: [gitinside-pr-demo's PR #1](https://github.com/AbhinavGonthina/gitinside-pr-demo/pull/1) is kept open as a demo on a small app (this repo's own PRs get the same review). It moves the API's orders routes to `/api/v2/orders` while the web app still calls `/api/orders`, which type-checks fine, so only an architecture check catches it. The bot's comment draws the changed region, lists both broken calls with their source lines, and reports three violations of the repo's own `.gitinside.yml` rules ([docs/RULES.md](docs/RULES.md)). Its [Check Run](https://github.com/AbhinavGonthina/gitinside-pr-demo/runs/141751083674) fails because two of them are errors.
+
+<a href="https://github.com/AbhinavGonthina/gitinside-pr-demo/pull/1">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/pr-bot-comment.png">
+    <img alt="GitInside's comment on the demo pull request: a diagram of the changed region, where two functions in the web app still call GET and POST /api/orders, which the PR moved to /api/v2/orders, then the two broken connections with their source lines, and three new rule violations: two errors for routes depending on billing, and a warning for a call to hooks.slack.com" src="docs/media/pr-bot-comment-light.png" width="800">
+  </picture>
+</a>
+
+<a href="https://github.com/AbhinavGonthina/gitinside-pr-demo/runs/141751083674">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/pr-bot-check.png">
+    <img alt="The failed GitInside Check Run on the demo pull request: 3 rule violations, 2 broken connections, with each broken connection and rule violation listed with its source line" src="docs/media/pr-bot-check-light.png" width="800">
+  </picture>
+</a>
+
 v1 reads TypeScript and JavaScript: React and Next.js, Express and Next.js API routes, Prisma, docker-compose and `.env`, and workspace monorepos, up to 20,000 source files. What each detector does and doesn't handle is in [docs/COVERAGE.md](docs/COVERAGE.md).
 
 **Status:** every milestone through the PR bot (M8) is done, and the launch work (M9) is in progress. The site is live, but nothing has been announced publicly yet.

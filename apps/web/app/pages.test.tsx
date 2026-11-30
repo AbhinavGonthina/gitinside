@@ -5,7 +5,7 @@ import ProgressPage, {
 } from "./[owner]/[repo]/jobs/[job]/page";
 import RepoPage, { generateMetadata } from "./[owner]/[repo]/page";
 import { SIGN_IN_NOTES } from "../lib/messages";
-import { DEMOS_DOC_HREF, Landing } from "./Landing";
+import { DEMO_CHECK_HREF, DEMO_PR_HREF, DEMOS_DOC_HREF, Landing, RULES_DOC_HREF } from "./Landing";
 import NotFound from "./not-found";
 import Home from "./page";
 import { SiteHeader } from "./SiteHeader";
@@ -53,6 +53,44 @@ describe("landing page", () => {
     expect(screen.getByRole("link", { name: "Your repos" }).getAttribute("href")).toBe(
       "/dashboard",
     );
+  });
+
+  it("shows the PR bot on the demo PR, linking the live PR, its Check Run, and the rules format (M16.1c)", async () => {
+    await home();
+    const section = screen.getByRole("region", { name: "Catch broken connections in review" });
+    const links = within(section)
+      .getAllByRole("link")
+      .map((a) => [a.textContent, a.getAttribute("href")]);
+    expect(links).toEqual([
+      ["See the live PR", DEMO_PR_HREF],
+      ["The comment on the demo PR", DEMO_PR_HREF],
+      ["Its failed Check Run", DEMO_CHECK_HREF],
+      ["How to write rules", RULES_DOC_HREF],
+    ]);
+    expect(DEMO_PR_HREF).toBe("https://github.com/AbhinavGonthina/gitinside-pr-demo/pull/1");
+    expect(DEMO_CHECK_HREF).toMatch(
+      /^https:\/\/github\.com\/AbhinavGonthina\/gitinside-pr-demo\/runs\/\d+$/,
+    );
+    expect(RULES_DOC_HREF).toBe(
+      "https://github.com/AbhinavGonthina/gitinside/blob/main/docs/RULES.md",
+    );
+    // One image per theme for each shot; the page's theme hides the other (CSS).
+    const images = within(section)
+      .getAllByRole("img")
+      .map((img) => [
+        img.getAttribute("src"),
+        img.dataset["themeOnly"],
+        img.getAttribute("loading"),
+      ]);
+    expect(images).toEqual([
+      ["/_media/pr-bot-comment.png", "dark", "lazy"],
+      ["/_media/pr-bot-comment-light.png", "light", "lazy"],
+      ["/_media/pr-bot-check.png", "dark", "lazy"],
+      ["/_media/pr-bot-check-light.png", "light", "lazy"],
+    ]);
+    for (const img of within(section).getAllByRole("img")) {
+      expect(img.getAttribute("alt")?.length).toBeGreaterThan(40);
+    }
   });
 
   it.each([
