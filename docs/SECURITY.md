@@ -69,19 +69,36 @@ What these bound, worked out from the rows above:
 
 ### Iteration 2's workloads at $0
 
-Checked in I2.2 (ADR-0295) before any iteration 2 feature was built; each feature's task in the plan names its guard. Only Google Cloud can bill; the other plans pause or refuse at their limits (Vercel Hobby for the rest of 30 days), which is an outage, never a charge. "Today" is the measured Nov 1–4 billing report plus an estimate of the PR bot's load since 2026-11-09 (about 34 analyses a day on this repo, ≈ 41,000 instance-s a month, 62% of the pause; not yet read from `compute_usage`). Vercel's use and Neon's compute hours have never been measured.
+Checked in I2.2 (ADR-0295) before any iteration 2 feature was built; each feature's task in the plan names its guard. Only Google Cloud can bill; the other plans pause or refuse at their limits (Vercel Hobby for the rest of 30 days), which is an outage, never a charge. I2.2's "today" was the Nov 1–4 billing report plus an estimate of the PR bot's load (about 34 analyses a day, ≈ 41,000 instance-s a month, 62% of the pause). I2.5 replaced the estimate with the plans' own usage pages, read by Abhinav on 2026-11-30 (planning #32, quoted as given):
+
+| Meter | Used | Free limit | Share | At 10× |
+|---|---|---|---:|---:|
+| Google Cloud Run (Nov 1–29) | $0.62 gross, all offset as free tier; net $0.00, trial credit untouched; November forecast $0.72 gross, $0 net | Google's free tier | ≈ 10% (Abhinav's reading of the bill) | ≈ 100%: the pause at 80% around day 24 |
+| Vercel Fluid Active CPU (30 days) | 29m 23s | 4 h | 12% | 122%: functions paused around day 25 |
+| Vercel build time (30 days) | 10 h | 100 h | 10% | 100% |
+| Vercel function invocations | 9,107 | 1,000,000 | 0.9% | 9% |
+| Vercel CDN (edge) requests | 23,691 | 1,000,000 | 2.4% | 24% |
+| Vercel Fast Data Transfer | 1.03 GB (971 MB out) | 100 GB | 1.0% | 10% |
+| Vercel Fast Origin Transfer | 198.76 MB | 10 GB | 2.0% | 20% |
+| Vercel Fluid Provisioned Memory | 2.6 GB-hrs | 360 GB-hrs | 0.7% | 7% |
+| Vercel CDN request CPU | 16 s | 1 h | 0.4% | 4% |
+| Neon compute (since Oct 31) | 14.93 CU-hrs | 100 CU-hrs a month | 15% | 149%: compute suspended around day 20 |
+| Neon storage | 33.68 MB (history 448.62 kB) | 1 GB | 3.4% | 34% |
+| Neon network transfer | 43.42 MB | 5 GB | 0.9% | 9% |
+
+Vercel's other meters (ISR, Blob, Edge, Image Optimization, Cron, Web Analytics) read 0. The "At 10×" column multiplies the share; only Google's row can become a bill, and its guard is the compute pause and the kill switch. Neon's autoscaling range is **0.25–2 CU** (Abhinav's setting, left unchanged), not the 0.25 CU maximum ADR-0295 assumed: an hour awake at 2 CU spends 2 CU-hours, so the month's 100 last 50 hours at the top of the range rather than 400 at the bottom. Running out suspends the database until the month resets, an outage like Vercel's pause, never a charge. Not read: the worker's own `compute_usage` count (`quota` command, which the pause reads) and the bill's split by meter, so the 10% is a dollar share, not the memory meter the pause usually hits first.
 
 | Workload | Runs on | Quota it uses | At 10× today | Guard that stops it first |
 |---|---|---|---|---|
 | Impact analysis (M11.1, M14.3) | the visitor's browser | none beyond the page's CDN-cached graph read | no server cost | no route, job, or table; M11.1's benchmark holds it to the interactive budget (76.9 ms worst first question on cal.com, `bench/results/2026-11-15-impact-calcom.md`) |
 | API map (M11.2, M14.4) | the browser, from the CDN-cached graph | one page invocation per view, as the repo page | within Vercel's 1M invocations | no stored copy; private repos through `/api/graph`'s access check (`no-store`) |
 | Architecture rules in PRs (M11.3, M15.1) | inside the existing PR diff job | milliseconds of that job's Cloud Run time (M11.3 measured 99 ms for both sides of documenso, 19,623 edges) | no new job, task, or object | `.gitinside.yml` ≤ 64 KiB and ≤ 200 rules, no YAML aliases, a linear-time glob matcher, evaluation inside a 20 s slice of the job's 280 s, never the posts' 15 s (overrun = config error); in place in `packages/rules` (ADR-0300) and the diff job (`apps/worker/src/rulesConfig.ts`, ADR-0319), each guard tested |
-| Diagram images in PR comments (M15.2) | Vercel, from the stored diff | ≤ 0.3 s Active CPU (measured locally on a 14 MiB graph) and one bucket read per CDN miss | ≈ 5,100 renders a month: ≈ 11% of 4 CPU-hours, ≈ 10% of 50,000 bucket requests | an immutable URL per diff, CDN-cached a year when public; at most 40 boxes per image, so cost doesn't grow with the repo |
+| Diagram images in PR comments (M15.2) | Vercel, from the stored diff | ≤ 0.3 s Active CPU (measured locally on a 14 MiB graph) and one bucket read per CDN miss | ≈ 5,100 renders a month: ≈ 11% of 4 CPU-hours, ≈ 10% of 50,000 bucket requests; on top of the whole site's measured 12% of Active CPU, which alone reaches 122% at 10× | an immutable URL per diff, CDN-cached a year when public; at most 40 boxes per image, so cost doesn't grow with the repo; past 4 CPU-hours Hobby pauses functions (an outage, not a bill) |
 | Timeline (M11.4, M14.5) | the worker (new analyses), the browser (step diffs) | Cloud Run compute, a bucket write per analysis, a small Postgres row per analysis | unbounded without a cap: the only new source of analyses | stored analyses first; ≤ 12 first-parent commits of a public default branch; ≤ 2 queued per request, 6 per repo an hour; the compute pause, and none past 50% of the month's compute |
-| Demo traffic (M14.1–M14.2, M16.1) | the CDN and the browser | Fast Data Transfer (≈ 1.5 MB per landing visit, estimated: the hero pin's 0.5 MB gzipped graph plus scripts), one origin miss per pin a day | within 100 GB a month up to ≈ 66,000 landing visits | graphs and crops cached a day; the tour runs in the browser; M16.1 is a screenshot and a link to GitHub, its demo PR left without pushes |
-| Preview deployments | Vercel builds | ≈ 50 deployments a day of Hobby's 100 | refused past 100 a day, production deploys included | `ignoreCommand` (turbo-ignore) skipping a deployment when no package `@gitinside/web` builds from changed since the branch's last one (I2.4, ADR-0297): 11 of `main`'s last 60 merges would have skipped; a PR's first push always builds |
+| Demo traffic (M14.1–M14.2, M16.1) | the CDN and the browser | Fast Data Transfer (≈ 1.5 MB per landing visit, estimated: the hero pin's 0.5 MB gzipped graph plus scripts), one origin miss per pin a day | within 100 GB a month up to ≈ 66,000 landing visits; the whole site measured 1.03 GB in 30 days | graphs and crops cached a day; the tour runs in the browser; M16.1 is a screenshot and a link to GitHub, its demo PR left without pushes |
+| Preview deployments | Vercel builds | ≈ 50 deployments a day of Hobby's 100 (I2.2); measured 10 h of build time in 30 days, of 100 h | refused past 100 a day, production deploys included; build time at its limit | `ignoreCommand` (turbo-ignore) skipping a deployment when no package `@gitinside/web` builds from changed since the branch's last one (I2.4, ADR-0297): 11 of `main`'s last 60 merges would have skipped; a PR's first push always builds |
 | CI and manual workflows | GitHub Actions | standard runners, free for a public repo | free | never a larger runner; the repo stays public |
-| PR diff jobs (existing, extended by M15) | the worker | Cloud Run compute and starts, Secret Manager reads (4 per start, billable past 10,000 a month) | past the pause in ≈ 5 days of a month | the compute pause and 6 diff jobs per repo an hour (I2.3, ADR-0296), a held pull request's Check Run saying until when |
+| PR diff jobs (existing, extended by M15) | the worker | Cloud Run compute and starts, Secret Manager reads (4 per start, billable past 10,000 a month) | I2.2 estimated the pause in ≈ 5 days of a month; by the measured bill (≈ 10% of the free tier for all of Cloud Run), around day 24 | the compute pause and 6 diff jobs per repo an hour (I2.3, ADR-0296), a held pull request's Check Run saying until when |
 
 ## 3. Worker container
 
