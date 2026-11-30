@@ -1,0 +1,841 @@
+{
+  "analyzerVersion": "0.3.24",
+  "edges": [
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/client.ts#guess",
+      "id": "calls:symbol:destructured-method/src/client.ts#guess->symbol:destructured-method/src/client.ts#pick",
+      "kind": "calls",
+      "sites": [
+        {
+          "args": 0,
+          "column": 48,
+          "file": "src/client.ts",
+          "line": 33
+        }
+      ],
+      "to": "symbol:destructured-method/src/client.ts#pick"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#deepDelete",
+      "id": "calls:symbol:destructured-method/src/session.ts#deepDelete->symbol:destructured-method/src/client.ts#nested",
+      "kind": "calls",
+      "sites": [
+        {
+          "args": 2,
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 54
+        }
+      ],
+      "to": "symbol:destructured-method/src/client.ts#nested"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#leave",
+      "id": "calls:symbol:destructured-method/src/session.ts#leave->symbol:destructured-method/src/client.ts#endSession",
+      "kind": "calls",
+      "sites": [
+        {
+          "args": 0,
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 30
+        }
+      ],
+      "to": "symbol:destructured-method/src/client.ts#endSession"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#leaveByPost",
+      "id": "calls:symbol:destructured-method/src/session.ts#leaveByPost->symbol:destructured-method/src/client.ts#endSession",
+      "kind": "calls",
+      "sites": [
+        {
+          "args": 1,
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 34
+        }
+      ],
+      "to": "symbol:destructured-method/src/client.ts#endSession"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#login",
+      "id": "calls:symbol:destructured-method/src/session.ts#login->symbol:destructured-method/src/client.ts#req",
+      "kind": "calls",
+      "sites": [
+        {
+          "args": 2,
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 14
+        }
+      ],
+      "to": "symbol:destructured-method/src/client.ts#req"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#logout",
+      "id": "calls:symbol:destructured-method/src/session.ts#logout->symbol:destructured-method/src/client.ts#req",
+      "kind": "calls",
+      "sites": [
+        {
+          "args": 2,
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 18
+        }
+      ],
+      "to": "symbol:destructured-method/src/client.ts#req"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#peek",
+      "id": "calls:symbol:destructured-method/src/session.ts#peek->symbol:destructured-method/src/client.ts#guess",
+      "kind": "calls",
+      "sites": [
+        {
+          "args": 1,
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 44
+        }
+      ],
+      "to": "symbol:destructured-method/src/client.ts#guess"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#readSession",
+      "id": "calls:symbol:destructured-method/src/session.ts#readSession->symbol:destructured-method/src/client.ts#req",
+      "kind": "calls",
+      "sites": [
+        {
+          "args": 1,
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 6
+        }
+      ],
+      "to": "symbol:destructured-method/src/client.ts#req"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#readWithToken",
+      "id": "calls:symbol:destructured-method/src/session.ts#readWithToken->symbol:destructured-method/src/client.ts#req",
+      "kind": "calls",
+      "sites": [
+        {
+          "args": 2,
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 10
+        }
+      ],
+      "to": "symbol:destructured-method/src/client.ts#req"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#refresh",
+      "id": "calls:symbol:destructured-method/src/session.ts#refresh->symbol:destructured-method/src/client.ts#upgrade",
+      "kind": "calls",
+      "sites": [
+        {
+          "args": 2,
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 49
+        }
+      ],
+      "to": "symbol:destructured-method/src/client.ts#upgrade"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#replay",
+      "id": "calls:symbol:destructured-method/src/session.ts#replay->symbol:destructured-method/src/client.ts#req",
+      "kind": "calls",
+      "sites": [
+        {
+          "args": 2,
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 39
+        }
+      ],
+      "to": "symbol:destructured-method/src/client.ts#req"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#sendLogin",
+      "id": "calls:symbol:destructured-method/src/session.ts#sendLogin->symbol:destructured-method/src/client.ts#send",
+      "kind": "calls",
+      "sites": [
+        {
+          "args": 2,
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 22
+        }
+      ],
+      "to": "symbol:destructured-method/src/client.ts#send"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#sendRead",
+      "id": "calls:symbol:destructured-method/src/session.ts#sendRead->symbol:destructured-method/src/client.ts#send",
+      "kind": "calls",
+      "sites": [
+        {
+          "args": 1,
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 26
+        }
+      ],
+      "to": "symbol:destructured-method/src/client.ts#send"
+    },
+    {
+      "confidence": "unresolved",
+      "from": "symbol:destructured-method/src/client.ts#endSession",
+      "id": "http:symbol:destructured-method/src/client.ts#endSession->unresolved:destructured-method/src/client.ts:26:3",
+      "kind": "http",
+      "reason": "AMBIGUOUS",
+      "sites": [
+        {
+          "column": 3,
+          "file": "src/client.ts",
+          "line": 26
+        }
+      ],
+      "to": "unresolved:destructured-method/src/client.ts:26:3"
+    },
+    {
+      "confidence": "unresolved",
+      "from": "symbol:destructured-method/src/session.ts#deepDelete",
+      "id": "http:symbol:destructured-method/src/session.ts#deepDelete->unresolved:destructured-method/src/session.ts:54:10",
+      "kind": "http",
+      "reason": "AMBIGUOUS",
+      "sites": [
+        {
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 54
+        }
+      ],
+      "to": "unresolved:destructured-method/src/session.ts:54:10"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#login",
+      "id": "http:symbol:destructured-method/src/session.ts#login->route:destructured-method/POST /api/session",
+      "kind": "http",
+      "label": "POST /api/session",
+      "sites": [
+        {
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 14,
+          "request": "POST /api/session"
+        }
+      ],
+      "to": "route:destructured-method/POST /api/session"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#logout",
+      "id": "http:symbol:destructured-method/src/session.ts#logout->route:destructured-method/DELETE /api/session",
+      "kind": "http",
+      "label": "DELETE /api/session",
+      "sites": [
+        {
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 18,
+          "request": "DELETE /api/session"
+        }
+      ],
+      "to": "route:destructured-method/DELETE /api/session"
+    },
+    {
+      "confidence": "unresolved",
+      "from": "symbol:destructured-method/src/session.ts#peek",
+      "id": "http:symbol:destructured-method/src/session.ts#peek->unresolved:destructured-method/src/session.ts:44:10",
+      "kind": "http",
+      "reason": "AMBIGUOUS",
+      "sites": [
+        {
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 44
+        }
+      ],
+      "to": "unresolved:destructured-method/src/session.ts:44:10"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#readSession",
+      "id": "http:symbol:destructured-method/src/session.ts#readSession->route:destructured-method/GET /api/session",
+      "kind": "http",
+      "label": "GET /api/session",
+      "sites": [
+        {
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 6,
+          "request": "GET /api/session"
+        }
+      ],
+      "to": "route:destructured-method/GET /api/session"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#readWithToken",
+      "id": "http:symbol:destructured-method/src/session.ts#readWithToken->route:destructured-method/GET /api/session",
+      "kind": "http",
+      "label": "GET /api/session",
+      "sites": [
+        {
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 10,
+          "request": "GET /api/session"
+        }
+      ],
+      "to": "route:destructured-method/GET /api/session"
+    },
+    {
+      "confidence": "unresolved",
+      "from": "symbol:destructured-method/src/session.ts#refresh",
+      "id": "http:symbol:destructured-method/src/session.ts#refresh->unresolved:destructured-method/src/session.ts:49:10",
+      "kind": "http",
+      "reason": "AMBIGUOUS",
+      "sites": [
+        {
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 49
+        }
+      ],
+      "to": "unresolved:destructured-method/src/session.ts:49:10"
+    },
+    {
+      "confidence": "unresolved",
+      "from": "symbol:destructured-method/src/session.ts#replay",
+      "id": "http:symbol:destructured-method/src/session.ts#replay->unresolved:destructured-method/src/session.ts:39:10",
+      "kind": "http",
+      "reason": "AMBIGUOUS",
+      "sites": [
+        {
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 39
+        }
+      ],
+      "to": "unresolved:destructured-method/src/session.ts:39:10"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#sendLogin",
+      "id": "http:symbol:destructured-method/src/session.ts#sendLogin->route:destructured-method/POST /api/session",
+      "kind": "http",
+      "label": "POST /api/session",
+      "sites": [
+        {
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 22,
+          "request": "POST /api/session"
+        }
+      ],
+      "to": "route:destructured-method/POST /api/session"
+    },
+    {
+      "confidence": "exact",
+      "from": "symbol:destructured-method/src/session.ts#sendRead",
+      "id": "http:symbol:destructured-method/src/session.ts#sendRead->route:destructured-method/GET /api/session",
+      "kind": "http",
+      "label": "GET /api/session",
+      "sites": [
+        {
+          "column": 10,
+          "file": "src/session.ts",
+          "line": 26,
+          "request": "GET /api/session"
+        }
+      ],
+      "to": "route:destructured-method/GET /api/session"
+    },
+    {
+      "confidence": "exact",
+      "from": "file:destructured-method/src/session.ts",
+      "id": "imports:file:destructured-method/src/session.ts->file:destructured-method/src/client.ts",
+      "kind": "imports",
+      "sites": [
+        {
+          "column": 63,
+          "file": "src/session.ts",
+          "line": 1
+        }
+      ],
+      "to": "file:destructured-method/src/client.ts"
+    }
+  ],
+  "nodes": [
+    {
+      "hash": "a819190c27518540e2d7c417ee9b55b141bb862352ca953cdb7d226495bd3f78",
+      "id": "file:destructured-method/src/client.ts",
+      "kind": "file",
+      "label": "client.ts",
+      "parentId": "module:destructured-method/src",
+      "path": "src/client.ts"
+    },
+    {
+      "hash": "52d839c8c9812421f7059c94356a80b7fd33aedcfdbeef9b5cd8ea656903fed2",
+      "id": "file:destructured-method/src/server.ts",
+      "kind": "file",
+      "label": "server.ts",
+      "parentId": "module:destructured-method/src",
+      "path": "src/server.ts"
+    },
+    {
+      "hash": "d2cdf411efefdc87786fdaced1ca69c9946271211fdc7e9ea4b178a3a0e78e6a",
+      "id": "file:destructured-method/src/session.ts",
+      "kind": "file",
+      "label": "session.ts",
+      "parentId": "module:destructured-method/src",
+      "path": "src/session.ts"
+    },
+    {
+      "id": "module:destructured-method/src",
+      "kind": "module",
+      "label": "src",
+      "parentId": "service:destructured-method/",
+      "path": "src"
+    },
+    {
+      "id": "route:destructured-method/DELETE /api/session",
+      "kind": "route",
+      "label": "DELETE /api/session",
+      "layer": "backend",
+      "method": "DELETE",
+      "parentId": "file:destructured-method/src/server.ts",
+      "path": "/api/session",
+      "source": {
+        "column": 9,
+        "file": "src/server.ts",
+        "line": 11
+      }
+    },
+    {
+      "id": "route:destructured-method/GET /api/session",
+      "kind": "route",
+      "label": "GET /api/session",
+      "layer": "backend",
+      "method": "GET",
+      "parentId": "file:destructured-method/src/server.ts",
+      "path": "/api/session",
+      "source": {
+        "column": 9,
+        "file": "src/server.ts",
+        "line": 5
+      }
+    },
+    {
+      "id": "route:destructured-method/POST /api/session",
+      "kind": "route",
+      "label": "POST /api/session",
+      "layer": "backend",
+      "method": "POST",
+      "parentId": "file:destructured-method/src/server.ts",
+      "path": "/api/session",
+      "source": {
+        "column": 9,
+        "file": "src/server.ts",
+        "line": 8
+      }
+    },
+    {
+      "framework": "express",
+      "id": "service:destructured-method/",
+      "kind": "service",
+      "label": "destructured-method",
+      "layer": "backend",
+      "parentId": "system:root",
+      "root": ""
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/client.ts#endSession",
+      "kind": "symbol",
+      "label": "endSession",
+      "parentId": "file:destructured-method/src/client.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 14,
+        "endLine": 26,
+        "file": "src/client.ts",
+        "line": 25
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/client.ts#guess",
+      "kind": "symbol",
+      "label": "guess",
+      "parentId": "file:destructured-method/src/client.ts",
+      "requiredParams": 1,
+      "source": {
+        "column": 14,
+        "endLine": 34,
+        "file": "src/client.ts",
+        "line": 33
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/client.ts#nested",
+      "kind": "symbol",
+      "label": "nested",
+      "parentId": "file:destructured-method/src/client.ts",
+      "requiredParams": 1,
+      "source": {
+        "column": 14,
+        "endLine": 44,
+        "file": "src/client.ts",
+        "line": 43
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": false,
+      "id": "symbol:destructured-method/src/client.ts#pick",
+      "kind": "symbol",
+      "label": "pick",
+      "parentId": "file:destructured-method/src/client.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 30,
+        "file": "src/client.ts",
+        "line": 28
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/client.ts#req",
+      "kind": "symbol",
+      "label": "req",
+      "parentId": "file:destructured-method/src/client.ts",
+      "requiredParams": 1,
+      "source": {
+        "column": 14,
+        "endLine": 16,
+        "file": "src/client.ts",
+        "line": 12
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/client.ts#send",
+      "kind": "symbol",
+      "label": "send",
+      "parentId": "file:destructured-method/src/client.ts",
+      "requiredParams": 1,
+      "source": {
+        "column": 1,
+        "endLine": 22,
+        "file": "src/client.ts",
+        "line": 19
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/client.ts#upgrade",
+      "kind": "symbol",
+      "label": "upgrade",
+      "parentId": "file:destructured-method/src/client.ts",
+      "requiredParams": 1,
+      "source": {
+        "column": 14,
+        "endLine": 40,
+        "file": "src/client.ts",
+        "line": 37
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/session.ts#deepDelete",
+      "kind": "symbol",
+      "label": "deepDelete",
+      "parentId": "file:destructured-method/src/session.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 55,
+        "file": "src/session.ts",
+        "line": 53
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/session.ts#leave",
+      "kind": "symbol",
+      "label": "leave",
+      "parentId": "file:destructured-method/src/session.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 31,
+        "file": "src/session.ts",
+        "line": 29
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/session.ts#leaveByPost",
+      "kind": "symbol",
+      "label": "leaveByPost",
+      "parentId": "file:destructured-method/src/session.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 35,
+        "file": "src/session.ts",
+        "line": 33
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/session.ts#login",
+      "kind": "symbol",
+      "label": "login",
+      "parentId": "file:destructured-method/src/session.ts",
+      "requiredParams": 1,
+      "source": {
+        "column": 1,
+        "endLine": 15,
+        "file": "src/session.ts",
+        "line": 13
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/session.ts#logout",
+      "kind": "symbol",
+      "label": "logout",
+      "parentId": "file:destructured-method/src/session.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 19,
+        "file": "src/session.ts",
+        "line": 17
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/session.ts#peek",
+      "kind": "symbol",
+      "label": "peek",
+      "parentId": "file:destructured-method/src/session.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 45,
+        "file": "src/session.ts",
+        "line": 43
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/session.ts#readSession",
+      "kind": "symbol",
+      "label": "readSession",
+      "parentId": "file:destructured-method/src/session.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 7,
+        "file": "src/session.ts",
+        "line": 5
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/session.ts#readWithToken",
+      "kind": "symbol",
+      "label": "readWithToken",
+      "parentId": "file:destructured-method/src/session.ts",
+      "requiredParams": 1,
+      "source": {
+        "column": 1,
+        "endLine": 11,
+        "file": "src/session.ts",
+        "line": 9
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/session.ts#refresh",
+      "kind": "symbol",
+      "label": "refresh",
+      "parentId": "file:destructured-method/src/session.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 50,
+        "file": "src/session.ts",
+        "line": 48
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/session.ts#replay",
+      "kind": "symbol",
+      "label": "replay",
+      "parentId": "file:destructured-method/src/session.ts",
+      "requiredParams": 1,
+      "source": {
+        "column": 1,
+        "endLine": 40,
+        "file": "src/session.ts",
+        "line": 38
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/session.ts#sendLogin",
+      "kind": "symbol",
+      "label": "sendLogin",
+      "parentId": "file:destructured-method/src/session.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 23,
+        "file": "src/session.ts",
+        "line": 21
+      },
+      "symbolKind": "function"
+    },
+    {
+      "exported": true,
+      "id": "symbol:destructured-method/src/session.ts#sendRead",
+      "kind": "symbol",
+      "label": "sendRead",
+      "parentId": "file:destructured-method/src/session.ts",
+      "requiredParams": 0,
+      "source": {
+        "column": 1,
+        "endLine": 27,
+        "file": "src/session.ts",
+        "line": 25
+      },
+      "symbolKind": "function"
+    },
+    {
+      "id": "system:root",
+      "kind": "system",
+      "label": "destructured-method",
+      "parentId": null
+    },
+    {
+      "detail": "the method isn't read, and routes for DELETE, GET, POST match /api/session",
+      "expression": "fetch(BASE + \"/session\", { method })",
+      "id": "unresolved:destructured-method/src/client.ts:26:3",
+      "kind": "unresolved",
+      "label": "? /api/session",
+      "parentId": "service:destructured-method/",
+      "reason": "AMBIGUOUS",
+      "source": {
+        "column": 3,
+        "file": "src/client.ts",
+        "line": 26
+      }
+    },
+    {
+      "detail": "the method isn't read, and routes for DELETE, GET, POST match /api/session",
+      "expression": "req(\"/session\", options)",
+      "id": "unresolved:destructured-method/src/session.ts:39:10",
+      "kind": "unresolved",
+      "label": "? /api/session",
+      "parentId": "service:destructured-method/",
+      "reason": "AMBIGUOUS",
+      "source": {
+        "column": 10,
+        "file": "src/session.ts",
+        "line": 39
+      }
+    },
+    {
+      "detail": "the method isn't read, and routes for DELETE, GET, POST match /api/session",
+      "expression": "guess(\"/session\")",
+      "id": "unresolved:destructured-method/src/session.ts:44:10",
+      "kind": "unresolved",
+      "label": "? /api/session",
+      "parentId": "service:destructured-method/",
+      "reason": "AMBIGUOUS",
+      "source": {
+        "column": 10,
+        "file": "src/session.ts",
+        "line": 44
+      }
+    },
+    {
+      "detail": "the method isn't read, and routes for DELETE, GET, POST match /api/session",
+      "expression": "upgrade(\"/session\", { body: { renew: true } })",
+      "id": "unresolved:destructured-method/src/session.ts:49:10",
+      "kind": "unresolved",
+      "label": "? /api/session",
+      "parentId": "service:destructured-method/",
+      "reason": "AMBIGUOUS",
+      "source": {
+        "column": 10,
+        "file": "src/session.ts",
+        "line": 49
+      }
+    },
+    {
+      "detail": "the method isn't read, and routes for DELETE, GET, POST match /api/session",
+      "expression": "nested(\"/session\", { init: { method: \"DELETE\" } })",
+      "id": "unresolved:destructured-method/src/session.ts:54:10",
+      "kind": "unresolved",
+      "label": "? /api/session",
+      "parentId": "service:destructured-method/",
+      "reason": "AMBIGUOUS",
+      "source": {
+        "column": 10,
+        "file": "src/session.ts",
+        "line": 54
+      }
+    }
+  ],
+  "repo": {
+    "name": "destructured-method",
+    "owner": "fixtures"
+  },
+  "schemaVersion": "1.0.0",
+  "warnings": [
+    {
+      "code": "TSCONFIG_MISSING",
+      "message": "no tsconfig.json or jsconfig.json; using default compiler options"
+    }
+  ]
+}

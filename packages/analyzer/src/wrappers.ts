@@ -65,6 +65,17 @@
  *   (`api(path, { ...options, headers })`) is read by the same rules, each spread with that
  *   wrapper's bindings, so its caller's `{ method: "POST" }` (or no options: `GET`) arrives;
  *   a spread of anything unreadable (a call, a caller's own parameter) leaves it unknown.
+ * - A method destructured from an options parameter (M12.3a): `(path, { method = "GET", token
+ *   } = {}) => fetch(BASE + path, { method })`, or `const { method = "GET" } = options` with
+ *   `options` a parameter, reads the caller's `method` property (an object literal's or a
+ *   const object's), else the pattern's default (none: `GET`), so `req("/me")` and `req("/me",
+ *   { token })` are `GET` and `req("/me", { method: "DELETE" })` is `DELETE`; through a chain,
+ *   an outer wrapper's own destructured `method` passed on in `{ method }` is read the same
+ *   way. Unknown: options the caller can't show (a variable, a call), a default that isn't a
+ *   const string, a nested pattern, and a binding the function writes (`method = "POST"`,
+ *   any write of the name). Such a `method` alone doesn't make a function a wrapper: with a
+ *   fixed route (or a URL read from another option, as plain functions' options aren't), its
+ *   request stays at its own site, the method unknown.
  * - A whole axios config that is a parameter (`axios(req)`, `api.request(req)`, M5A.3c): the
  *   caller's object literal or const object gives `url`, `baseURL` (else the instance's), and
  *   `method`, so `httpRequest({ method: "POST", url: "/login" })` is `POST /login`. A caller
@@ -136,7 +147,8 @@
  *   components defined inside another function (local helpers are called only by name), and
  *   a component only passed around as a value (`{ report: ReportButton }`): their requests stay
  *   at the component's own site. A method or axios config read from a prop (`fetch(url, {
- *   method })` with a destructured `method`) is unknown, as is the whole URL of an element read
+ *   method })` with a `method` destructured from an element's attributes) is unknown, as is
+ *   the whole URL of an element read
  *   through a JSX spread. An element's attributes are masked in full in an unresolved
  *   request's text.
  * - Nested functions that aren't local helpers (a `let` or `var` binding, an object literal's
@@ -157,7 +169,7 @@
  * - Destructured parameters other than one object pattern's own properties (nested patterns,
  *   array patterns, rest elements: `({ api: { path } })`), `arguments`, and parameters or
  *   destructured props reassigned in the body (the caller's value is assumed to reach the
- *   call).
+ *   call; a destructured `method` is checked, M12.3a).
  * - A rest element declared with `let` or `var`, nested in another pattern, or destructured
  *   from anything but a plain value (`const { ...rest } = init ?? {}`): the method it may
  *   carry is unknown.
@@ -201,6 +213,7 @@ import {
   importBinding,
   locationOf,
   toMethod,
+  writesName,
   type HttpCallSite,
   type HttpClient,
   type MethodSource,
@@ -378,6 +391,16 @@ interface InnerCall {
 interface Scope {
   bindings: ParameterBindings;
   resolve: (value: ProgramExpression) => ProgramExpression | "missing" | null;
+}
+
+/**
+ * A value destructured from a wrapper's parameter (M12.3a): the parameter, the property it
+ * takes, and the pattern's default for it.
+ */
+interface Option {
+  parameter: ts.ParameterDeclaration;
+  name: string;
+  fallback: ts.Expression | undefined;
 }
 
 /**
@@ -718,6 +741,37 @@ export function collectHttpFacts(
       return { method, value: { sp: value.sp, expression: holder.initializer } };
     }
     return undefined;
+  };
+
+  /**
+   * The option of `fn`'s parameter a value is destructured as (M12.3a): `method` in `(path,
+   * { method = "GET" } = {})`, or in `const { method = "GET" } = options` with `options` that
+   * parameter, with the property it takes and its default. Only one object pattern's own
+   * property with a plain key, never written in `fn`; `undefined` otherwise (a nested
+   * pattern, a rest element, a computed key, `let`, or `method = "POST"` in the body).
+   */
+  const optionOf = (value: ProgramExpression, fn: FunctionWithBody): Option | undefined => {
+    const e = unwrap(value.expression);
+    if (!ts.isIdentifier(e)) return undefined;
+    const d = reader.symbolAt(value.sp, e)?.valueDeclaration;
+    if (!d || !ts.isBindingElement(d) || d.dotDotDotToken) return undefined;
+    if (!ts.isObjectBindingPattern(d.parent)) return undefined;
+    const key = d.propertyName ?? d.name;
+    if (!ts.isIdentifier(key) && !ts.isStringLiteralLike(key)) return undefined;
+    const holder = d.parent.parent;
+    let parameter: ts.ParameterDeclaration | undefined;
+    if (ts.isParameter(holder)) {
+      parameter = holder.parent === fn && !holder.dotDotDotToken ? holder : undefined;
+    } else if (
+      ts.isVariableDeclaration(holder) &&
+      holder.initializer &&
+      ts.isVariableDeclarationList(holder.parent) &&
+      holder.parent.flags & ts.NodeFlags.Const
+    ) {
+      parameter = parameterOf(value.sp, holder.initializer, fn);
+    }
+    if (!parameter || writesName(fn, e.text)) return undefined;
+    return { parameter, name: key.text, fallback: d.initializer };
   };
 
   /** True when a method source expression reads `fn`'s parameter, directly or as a rest. */
@@ -1477,7 +1531,28 @@ export function collectHttpFacts(
     const bound = (value: ProgramExpression): ProgramExpression | "missing" | null => {
       const d = parameterOf(value.sp, value.expression, wrapper.fn);
       if (d) return boundParameter(d);
+      const option = optionOf(value, wrapper.fn);
+      if (option) return boundOption(option);
       return outer ? outer.resolve(value) : value;
+    };
+    /**
+     * An option destructured from a parameter (M12.3a): the argument's property (an object
+     * literal's or a const object's), else the pattern's default, else `missing`. `null` when
+     * the argument can't be read, and for an absent one with no default, which destructuring
+     * refuses before any request.
+     */
+    const boundOption = ({
+      parameter,
+      name,
+      fallback,
+    }: Option): ProgramExpression | "missing" | null => {
+      const v = boundParameter(parameter);
+      if (v === null || v === "missing") return null;
+      const property = literalProperty(v, name);
+      // Each level binds only its own function's parameters, so the chain can read it.
+      if (property) return outer ? outer.resolve(property) : property;
+      if (property === null) return null;
+      return fallback ? { sp: wrapper.sp, expression: fallback } : "missing";
     };
     const boundParameter = (d: ts.ParameterDeclaration): ProgramExpression | "missing" | null => {
       if (missing.has(d)) return "missing";

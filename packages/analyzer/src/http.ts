@@ -550,6 +550,40 @@ export function toMethod(text: string): HttpMethod | null {
 }
 
 /**
+ * True when an assignment, `++`/`--`, or `for…in/of` head inside `scope` writes `name`
+ * (M12.1e5). Any target that mentions `name` counts, so it over-approximates.
+ */
+export function writesName(scope: ts.Node, name: string): boolean {
+  /** True when `target` mentions `name` at all (an over-approximation of writing it). */
+  const mentions = (target: ts.Node): boolean =>
+    (ts.isIdentifier(target) && target.text === name) ||
+    (ts.forEachChild(target, (n) => mentions(n) || undefined) ?? false);
+  let found = false;
+  const visit = (n: ts.Node): void => {
+    if (found) return;
+    if (
+      (ts.isBinaryExpression(n) &&
+        n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+        n.operatorToken.kind <= ts.SyntaxKind.LastAssignment &&
+        mentions(n.left)) ||
+      ((ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) &&
+        (n.operator === ts.SyntaxKind.PlusPlusToken ||
+          n.operator === ts.SyntaxKind.MinusMinusToken) &&
+        mentions(n.operand)) ||
+      ((ts.isForInStatement(n) || ts.isForOfStatement(n)) &&
+        !ts.isVariableDeclarationList(n.initializer) &&
+        mentions(n.initializer))
+    ) {
+      found = true;
+      return;
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(scope);
+  return found;
+}
+
+/**
  * Collect every `fetch`, axios, ofetch, and ky request in the service programs (see the file comment for
  * what is recognized). A site's owners name the inline handlers it may be in by node key, so
  * nothing here depends on the Express composition (ADR-0094). Sorted by file, line, and column.
@@ -792,37 +826,6 @@ export function createHttpSiteCollector(
   };
 
   // ---- a URL and a method chosen by one condition (M12.1e5, ADR-0311) ----
-
-  /** True when an assignment, `++`/`--`, or `for…in/of` head inside `scope` writes `name`. */
-  const writesName = (scope: ts.Node, name: string): boolean => {
-    /** True when `target` mentions `name` at all (an over-approximation of writing it). */
-    const mentions = (target: ts.Node): boolean =>
-      (ts.isIdentifier(target) && target.text === name) ||
-      (ts.forEachChild(target, (n) => mentions(n) || undefined) ?? false);
-    let found = false;
-    const visit = (n: ts.Node): void => {
-      if (found) return;
-      if (
-        (ts.isBinaryExpression(n) &&
-          n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
-          n.operatorToken.kind <= ts.SyntaxKind.LastAssignment &&
-          mentions(n.left)) ||
-        ((ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) &&
-          (n.operator === ts.SyntaxKind.PlusPlusToken ||
-            n.operator === ts.SyntaxKind.MinusMinusToken) &&
-          mentions(n.operand)) ||
-        ((ts.isForInStatement(n) || ts.isForOfStatement(n)) &&
-          !ts.isVariableDeclarationList(n.initializer) &&
-          mentions(n.initializer))
-      ) {
-        found = true;
-        return;
-      }
-      ts.forEachChild(n, visit);
-    };
-    visit(scope);
-    return found;
-  };
 
   /**
    * The binding a condition reads when it can't change between two reads: an identifier,
